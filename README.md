@@ -1,14 +1,14 @@
 # HaqMitra
 
 An independent public benefits guide built with [Vercel Eve](https://github.com/vercel/eve).
-The first version runs in the terminal and routes requests to the
+The public catalogue runs in the terminal and routes requests to the
 [National Scholarship Portal](https://scholarships.gov.in/), [PM SVANidhi](https://pmsvanidhi.mohua.gov.in/) and
 [Ujjwala](https://www.pmuy.gov.in/). It does not determine eligibility or file applications.
 
 ## Local development
 
 Use Node.js 26 and npm. Run `npm install`, then `npm run dev`.
-Follow Eve's model sign-in prompts. See [Eve setup](https://eve.dev/docs/quickstart).
+Set at least one provider key in the server environment (see below). See [Eve setup](https://eve.dev/docs/quickstart).
 Keep credentials out of Git. Use fictional requests in development.
 
 Try “Mujhe LPG connection ke liye madad chahiye” or “Where can I look for scholarships?”
@@ -62,3 +62,16 @@ answer to No to see both income-dependent matches drop. Print or save the
 checklist through the browser. Reset clears the answers. The English page
 runs the same rules locally without model calls. Use `npm run build` for
 a production build. Eve stays available separately via `npm run dev`.
+
+## Eve providers
+
+Set GOOGLE_GENERATIVE_AI_API_KEY and/or GROQ_API_KEY in the shell running
+`npm run dev`. See .env.example. Never put these in NEXT_PUBLIC variables.
+With both keys, synthetic text may reach either provider. Gemini
+3.1 Flash-Lite runs first. Transient failures before generation or stream
+startup trigger Groq GPT-OSS 20B then 120B with short backoff. Each attempt
+has a 25 second timeout including streaming. Streams are never replayed
+after opening. File prompts require Gemini. Long digit sequences in text
+are masked but this cannot anonymise files or detect every identifier.
+Use fictional data exclusively. Check account quotas and billing before use.
+Without keys, use `npm run dashboard` or `npm run demo`.
