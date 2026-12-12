@@ -1,4 +1,5 @@
 "use client";
+import {DocumentReport} from "./documents";
 import {Guide} from "./guide";
 import {useState} from "react";
 import {HeartHandshake, Printer, RotateCcw, ArrowRight, ClipboardCheck, Users} from "lucide-react";
@@ -19,6 +20,7 @@ const questions: Record<keyof Family,string> = {
 
 export default function Home(){
   const [family,setFamily]=useState<Family|null>(null);
+  const [example,selectExample]=useState(false);
   const report=screen(family??{});
   const matches=[...report.shortlist,...report.other];
   return <main>
@@ -28,11 +30,12 @@ export default function Home(){
       <small>FAMILY BENEFITS GUIDE</small>
       <h1>Discover the benefits your family deserves.</h1>
       <p>Explore five fictional schemes, spot paperwork issues and plan what to carry before you travel.</p>
-      <nav><button className="primary" onClick={()=>setFamily({})}>Check my eligibility <ArrowRight size={18}/></button>
-      <button onClick={()=>setFamily(sample)}><Users size={18}/>Load Savitri’s family</button></nav>
+      <nav><button className="primary" onClick={()=>{selectExample(false);setFamily({})}}>Check my eligibility <ArrowRight size={18}/></button>
+      <button onClick={()=>{selectExample(true);setFamily(sample)}}><Users size={18}/>Load Savitri’s family</button></nav>
     </section> : <>
       <header><h1>Family checklist</h1><button onClick={()=>window.print()}><Printer size={18}/>Print / Save PDF</button></header>
       <Guide family={family} update={setFamily} questions={questions}/>
+      <DocumentReport family={family} sample={example}/>
       <div className="grid">
       <aside><h2>Family &amp; documents</h2>
       {Object.entries(questions).map(([key,label])=>{

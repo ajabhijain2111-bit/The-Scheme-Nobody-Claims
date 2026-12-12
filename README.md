@@ -87,3 +87,12 @@ route limits extractions to ten per minute per process. Each description
 starts a separate session and requests structured flags. Review them before
 applying. Reset clears browser state. Providers may retain submitted text.
 Only use fictional data. The detailed checklist remains in English.
+
+## Document health
+
+Open Compare fictional records to compare two spellings and birth dates
+for one person. Only enter synthetic data. The browser checks the printed
+valid-through date against the calendar day in India. The final day is
+included. A desk may still reject proof. The sample issue day is illustrative.
+Manual checks are independent of self-reported answers and do not change
+eligibility. Reset discards entries. Images and OCR are not supported yet.
