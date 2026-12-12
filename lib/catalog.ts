@@ -1,6 +1,13 @@
-export const topics = ["education", "cooking_gas", "other", "all"] as const;
+export const topics = ["education", "cooking_gas", "street_vending", "other", "all"] as const;
 
 const entries = [
+  {
+    topic: "street_vending",
+    name: "PM SVANidhi",
+    kind: "scheme",
+    nextStep: "Review street vendor support and the Applicant section.",
+    url: "https://pmsvanidhi.mohua.gov.in/",
+  },
   {
     topic: "education",
     name: "National Scholarship Portal",

@@ -14,6 +14,6 @@ test("gas requests only return Ujjwala", () => {
 test("unsupported needs produce no guesses", () => {
   assert.deepEqual(findSchemes("other"), []);
 });
-test("browse lists both distinct sources", () => {
-  assert.equal(new Set(findSchemes("all").map(x => x.url)).size, 2);
+test("browse lists three distinct sources", () => {
+  assert.equal(new Set(findSchemes("all").map(x => x.url)).size, 3);
 });

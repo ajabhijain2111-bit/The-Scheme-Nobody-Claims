@@ -2,7 +2,7 @@
 
 An independent public benefits guide built with [Vercel Eve](https://github.com/vercel/eve).
 The first version runs in the terminal and routes requests to the
-[National Scholarship Portal](https://scholarships.gov.in/) and
+[National Scholarship Portal](https://scholarships.gov.in/), [PM SVANidhi](https://pmsvanidhi.mohua.gov.in/) and
 [Ujjwala](https://www.pmuy.gov.in/). It does not determine eligibility or file applications.
 
 ## Local development
@@ -24,3 +24,14 @@ Commit the generated lockfile after verifying the first install.
 
 Review official sources before editing `lib/catalog.ts`. Update the topic list,
 agent guidance and tests together. Keep directories distinct from individual schemes.
+
+## Ujjwala walkthrough
+
+Run `python -m http.server 8080 --bind 127.0.0.1 --directory web` from the repository root.
+Open http://127.0.0.1:8080 in a browser. This standalone English questionnaire
+works without a model. Answers stay in memory. The Eve chat tool shares the
+same rules, but chat messages can be processed by the model provider.
+
+Check the [PMUY criteria](https://www.pmuy.gov.in/ujjwala2.html) before release.
+This covers the three listed conditions only. Uncertainty ends the check with
+guidance to verify the condition. Use Back to correct an answer.
