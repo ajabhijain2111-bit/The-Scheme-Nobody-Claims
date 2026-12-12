@@ -8,3 +8,5 @@ node_modules/
 .output/
 uploads/
 *.tmp
+next-env.d.ts
+*.tsbuildinfo

@@ -53,3 +53,12 @@ The thresholds are invented. Missing facts prompt follow-up questions.
 Missing documents affect preparation only. Each run covers one applicant
 per role. Evaluate different seniors separately. Only officials can decide
 actual eligibility. No live government records are checked.
+
+## Family dashboard
+
+Run `npm ci`, then `npm run dashboard`. Open http://localhost:3000 and
+select Load Savitri’s family or enter synthetic answers. Change the income
+answer to No to see both income-dependent matches drop. Print or save the
+checklist through the browser. Reset clears the answers. The English page
+runs the same rules locally without model calls. Use `npm run build` for
+a production build. Eve stays available separately via `npm run dev`.
