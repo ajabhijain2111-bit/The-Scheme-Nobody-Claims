@@ -72,3 +72,9 @@ article,aside{box-shadow:0 4px 14px #173b3007}
 main:lang(hi) h1{font-family:system-ui;letter-spacing:normal;line-height:1.35}
 @media(max-width:870px){.landing{display:block;padding:42px 0}.samples{margin-top:32px}.hero p{font-size:17px}.lang{margin:0}main>header:first-child strong{font-size:19px}main>header:first-child button{padding:9px 12px}}
 @media print{.landing{display:none}.papers,.roadmap,article{box-shadow:none;padding:5px;border:0}.paths{display:none}.finding b{min-width:0}main>header strong svg{display:none}}
+.upload{background:#f6f8ef;padding:16px;border-radius:16px;margin-bottom:20px}
+.upload label{flex-wrap:wrap}
+.upload input,.upload select{max-width:100%;min-width:0}
+.upload button:disabled{opacity:.6;cursor:default}
+.upload [role=alert]{color:#913710}
+@media print{.upload{display:none}}

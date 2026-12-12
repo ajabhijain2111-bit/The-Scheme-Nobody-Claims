@@ -1,3 +1,4 @@
+import {Upload} from "./upload";
 import {translate} from "./translate";
 import {useState} from "react";
 import {documents,indiaToday,type Papers} from "../lib/documents";
@@ -27,6 +28,7 @@ export function DocumentReport({family,sample,hi}:{hi:boolean,family:Family,samp
       <summary>{hi?"काल्पनिक कागज़ मिलाएँ":"Compare fictional records"}</summary>
       <p>{hi?"काल्पनिक जानकारी ही दें। ये विवरण इसी टैब में रहते हैं। अनजान तारीख खाली छोड़ें।":"Use made-up details only. These fields stay in this tab. Leave unknown dates blank."}
       {sample && (hi?" जारी होने की तारीख उदाहरण है।":" The sample issue day is illustrative.")}</p>
+      <Upload hi={hi} labels={Object.fromEntries(fields.map(([k,v])=>[k,t(v)]))} apply={patch=>set({...papers,...patch})}/>
       <div className="fields">
       {fields.map(([key,label])=>{
         const name=key==="identity"||key==="ration";

@@ -95,7 +95,23 @@ for one person. Only enter synthetic data. The browser checks the printed
 valid-through date against the calendar day in India. The final day is
 included. A desk may still reject proof. The sample issue day is illustrative.
 Manual checks are independent of self-reported answers and do not change
-eligibility. Reset discards entries. Images and OCR are not supported yet.
+eligibility. Reset discards entries.
+### Optional synthetic image extraction
+
+Set GOOGLE_GENERATIVE_AI_API_KEY in the Next.js server environment and restart
+the dashboard. Under Compare fictional records, choose the document type
+and a synthetic single-frame PNG or JPEG (3 MiB, 16 megapixels maximum).
+Crop out all identifiers before sending. Selecting a file does not upload it.
+The send button submits to the local server, which strips metadata and
+resizes to a maximum of 1600 pixels per side before calling Gemini directly
+through the shared AI SDK provider. No Groq fallback or Eve session is used
+for images. Files are processed in memory. Google may retain submitted data.
+No automatic pixel redaction is provided. Never submit real documents.
+The demo allows six requests per minute per server process.
+
+Review returned values before applying them to the local comparison.
+Unreadable fields do not overwrite existing values. Verify any older fields
+still belong to the same person. Without a key, enter details manually.
 
 ## Application roadmap
 
