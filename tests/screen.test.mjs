@@ -35,3 +35,10 @@ test("known failure overrides missing facts", () => {
   assert.ok(result.excluded.every(r => r.failed.includes("Within demo income limit")))
   assert.equal(result.pending.length, 2)
 })
+
+test("Eve validates synthetic flags before running the same offline evaluator", async () => {
+  const { default: tool } = await import("../agent/tools/screen_family.ts")
+  assert.equal(tool.inputSchema.safeParse({ ...family, accountNumber: "123" }).success, false)
+  assert.equal(tool.inputSchema.safeParse({ widowed: "maybe" }).success, false)
+  assert.deepEqual(await tool.execute(tool.inputSchema.parse(family)), screen(family))
+})

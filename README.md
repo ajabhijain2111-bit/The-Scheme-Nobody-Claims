@@ -16,9 +16,9 @@ A request about housing should return a coverage limitation.
 
 ## Testing
 
-Run `npm test` for offline catalogue checks. These tests do not call a model.
+Run `npm ci` then `npm test` for offline catalogue and family checks. These tests do not call a model.
 After installation run `npx tsc --noEmit` to check framework integration.
-Commit the generated lockfile after verifying the first install.
+The lockfile pins the tested Eve and SDK versions.
 
 ## Extending coverage
 
