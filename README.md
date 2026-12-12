@@ -9,7 +9,7 @@ without an AI account once the app is installed.
 
 ## Run the demonstration
 
-Use Node.js 26 and npm. From the extracted project folder run
+Use Node.js 24 and npm. From the extracted project folder run
 
 ```sh
 npm ci
@@ -46,12 +46,21 @@ The public catalogue runs in the terminal and routes requests to the
 
 ## Local development
 
-Use Node.js 26 and npm. Run `npm install`, then `npm run dev`.
+Use Node.js 24 and npm. Run `npm ci`, then `npm run dev`.
 Set at least one provider key in the server environment (see below). See [Eve setup](https://eve.dev/docs/quickstart).
 Keep credentials out of Git. Use fictional requests in development.
 
 Try “Mujhe LPG connection ke liye madad chahiye” or “Where can I look for scholarships?”
 A request about housing should return a coverage limitation.
+
+## Agent verification
+
+Run `npm run verify:agent` after installation. This starts a temporary
+loopback Eve server, checks readiness and project discovery, opens an
+empty session, requests a clear and stops the server. No model is needed.
+Run `npm run build:agent` for Eve and `npm run build` for Next.js.
+See [deployment preparation](ARCHITECTURE.md#deployment-preparation)
+before enabling any hosted features.
 
 ## Testing
 

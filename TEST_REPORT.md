@@ -1,10 +1,14 @@
 # Verification report
 
-Local Windows run on 12 December 2026, Node.js 24.14.1. The project declares
-Node.js 26. A clean Node 26 run remains outstanding.
+Local Windows run on 12 December 2026, Node.js 24.14.1. Verified a fresh
+extraction of the staged project with npm ci on the declared Node 24 runtime.
+The following checks require no provider keys.
 
 | Check | Outcome |
 | --- | --- |
+| npm ci | Installed 64 packages from the lockfile |
+| npm run verify:agent | Local Eve ready, three authored tools and six skills discovered, empty session created and clear accepted |
+| npm run build:agent | Produced .output with a warning about the unavailable local Docker sandbox |
 | npm test | 30 passed, 0 failed |
 | TypeScript no-emit check | Passed |
 | npm run build | Next.js production build passed |

@@ -13,6 +13,14 @@ React state. Reset clears the current view. Saved PDFs remain on the device.
 | Planning | lib/plan.ts builds shared prerequisites. Only tasks reachable from satisfied prerequisites can finish. Changes to the task graph reset completion. |
 | Export | A lazy-loaded pdf-lib module places a browser-rendered PNG on A4. A bundled Noto Sans Devanagari font supports offline Hindi shaping. |
 
+## Eve skills
+
+Six on-demand procedures under agent/skills cover source selection,
+document verification, eligibility explanations, application planning,
+privacy and multilingual communication. They keep optional instructions
+out of routine turns. The TypeScript evaluator remains authoritative for
+the fictional conditions. The flat Markdown skills need no support files.
+
 ## Deployment preparation
 
 For a dashboard preview, import this repository into a Vercel Next.js
@@ -25,7 +33,18 @@ checkout use npx eve link and npx eve deploy with a dedicated agent project.
 Check costs, access controls and credentials first. The current client
 expects a trusted reachable EVE_BASE_URL. Configure authenticated transport
 and shared rate limiting before exposing an agent to the public.
-No live deployment has been verified.
+Use Node 24 for both projects. A local Eve production build without
+Docker can finish with a DefaultSandbox warning. That bundle cannot
+provide sandbox operations or file attachments. The three authored tools
+use local data and the dashboard image endpoint runs separately. Verify
+the target Vercel Sandbox configuration before relying on those facilities.
+Never expose an unauthenticated agent or a key-backed demo publicly.
+
+After deployment, check the protected Eve endpoint with Client.health(),
+test a fictional description through the dashboard and confirm that only
+reviewed fields change. Disable EVE_BASE_URL to restore guided-only input.
+Remove GOOGLE_GENERATIVE_AI_API_KEY from the dashboard to disable image
+processing separately. No live deployment has been verified.
 
 ## Limits and future work
 
