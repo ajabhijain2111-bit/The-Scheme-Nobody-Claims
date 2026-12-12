@@ -57,7 +57,7 @@ actual eligibility. No live government records are checked.
 ## Family dashboard
 
 Run `npm ci`, then `npm run dashboard`. Open http://localhost:3000 and
-select Load Savitri’s family or enter synthetic answers. Change the income
+select Savitri’s family or enter synthetic answers. Change the income
 answer to No to see both income-dependent matches drop. Print or save the
 checklist through the browser. Reset clears the answers. The English page
 runs the same rules locally without model calls. Use `npm run build` for
@@ -86,7 +86,7 @@ set EVE_BASE_URL to the local Eve HTTP origin printed at startup, then run
 route limits extractions to ten per minute per process. Each description
 starts a separate session and requests structured flags. Review them before
 applying. Reset clears browser state. Providers may retain submitted text.
-Only use fictional data. The detailed checklist remains in English.
+Only use fictional data. Use the header language switch for the entire checklist, including print.
 
 ## Document health
 
@@ -105,3 +105,10 @@ steps. Percentages measure completed tasks, with equal weight per task.
 They never predict approval. Changing the task list or resetting the family
 clears progress. Desk groupings suggest calls to make before travelling.
 No office location, appointment or acceptance is guaranteed.
+
+## Additional examples
+
+Hari is an older agricultural worker without a pension or permanent home.
+Neha is a single parent with two pupils and household income above the
+fictional scholarship threshold. Each example uses the same screening
+rules. Switch English and Hindi without losing task progress.

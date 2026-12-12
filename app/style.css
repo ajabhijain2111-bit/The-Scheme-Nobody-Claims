@@ -45,3 +45,30 @@ li{margin-bottom:8px}
 .trip{padding:10px 0;border-top:1px solid #dae7e0}
 .trip strong{display:inline;font-size:inherit}
 @media print{.paths,.roadmap>small,.roadmap>p:first-of-type,.roadmap>h2:first-of-type{display:none}.roadmap p{font:inherit;margin:3px 0}.trip{padding:2px}}
+body{background:#f7f8f1;color:#193b34}
+main{max-width:1320px}
+main>header:first-child{padding-bottom:18px;border-bottom:1px solid #d1ded5}
+main>header strong svg{box-sizing:content-box;background:#075e54;color:white;border-radius:14px;padding:10px}
+.lang{margin-left:auto}
+button{transition:background .18s,color .18s}
+:focus-visible{outline:3px solid #bd6100;outline-offset:3px}
+.landing{max-width:none;display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:5%;padding:10vh 0}
+.hero h1{font-size:clamp(42px,5.2vw,74px);letter-spacing:-.035em}
+.hero p{font-size:19px;color:#456159}
+.hero button{padding:15px 24px;font-weight:600}
+.samples{padding:clamp(18px,3vw,36px);background:#064f46;border-radius:28px;box-shadow:0 16px 30px #123a3014}
+.samples h2{color:#fff;margin-bottom:22px}
+.samples button{width:100%;text-align:left;border-radius:16px;margin:12px 0 0;border:0;background:#fff;gap:14px;padding:18px;color:#36544e;font-size:15px}
+.samples b{display:block;font-size:18px;color:#073f38}
+.samples button:hover{background:#fff2d7}
+.samples svg{flex:none;color:#a04c00}
+.samples svg:last-child{margin-left:auto;color:#075e54}
+article,aside{box-shadow:0 4px 14px #173b3007}
+.guide,.papers,.roadmap{padding:clamp(16px,2.6vw,32px);border-radius:22px}
+.guide{background:#e4f3ec}
+.roadmap{border-top:4px solid #eaa23a}
+.paths section{background:#f4f8f5;padding:20px}
+.finding b{display:inline-block;min-width:210px}
+main:lang(hi) h1{font-family:system-ui;letter-spacing:normal;line-height:1.35}
+@media(max-width:870px){.landing{display:block;padding:42px 0}.samples{margin-top:32px}.hero p{font-size:17px}.lang{margin:0}main>header:first-child strong{font-size:19px}main>header:first-child button{padding:9px 12px}}
+@media print{.landing{display:none}.papers,.roadmap,article{box-shadow:none;padding:5px;border:0}.paths{display:none}.finding b{min-width:0}main>header strong svg{display:none}}

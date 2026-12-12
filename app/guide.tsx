@@ -1,9 +1,9 @@
-﻿import {useState,useRef,useEffect} from "react";
+import {useState,useRef,useEffect} from "react";
 import {answer,hindi,nextQuestion} from "../lib/guide";
 import type {Family} from "../lib/screen";
 
-export function Guide({family,update,questions}:{family:Family,update:(f:Family)=>void,questions:typeof hindi}){
-  const [hi,language]=useState(false);
+export function Guide({family,update,questions,hi,language}:{hi:boolean,language:(v:boolean)=>void,family:Family,update:(f:Family)=>void,questions:typeof hindi}){
+
   const [text,edit]=useState("");
   const [draft,review]=useState<Family|null>(null);
   const [error,failed]=useState(false);

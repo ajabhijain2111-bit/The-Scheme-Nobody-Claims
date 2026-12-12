@@ -1,4 +1,8 @@
 "use client";
+import {translate} from "./translate";
+import {hindi} from "../lib/guide";
+import examples from "../data/families.json";
+import {Languages, Sprout, GraduationCap} from "lucide-react";
 import {Roadmap} from "./roadmap";
 import {DocumentReport} from "./documents";
 import {Guide} from "./guide";
@@ -20,49 +24,62 @@ const questions: Record<keyof Family,string> = {
 };
 
 export default function Home(){
+  const [hi,language]=useState(false);
+  const t=translate(hi);
   const [family,setFamily]=useState<Family|null>(null);
   const [example,selectExample]=useState(false);
   const report=screen(family??{});
   const matches=[...report.shortlist,...report.other];
-  return <main>
-    <header><strong><HeartHandshake/> HaqMitra AI</strong>
-    {family && <button onClick={()=>setFamily(null)}><RotateCcw size={16}/>Reset</button>}</header>
-    {!family ? <section>
-      <small>FAMILY BENEFITS GUIDE</small>
-      <h1>Discover the benefits your family deserves.</h1>
-      <p>Explore five fictional schemes, spot paperwork issues and plan what to carry before you travel.</p>
-      <nav><button className="primary" onClick={()=>{selectExample(false);setFamily({})}}>Check my eligibility <ArrowRight size={18}/></button>
-      <button onClick={()=>{selectExample(true);setFamily(sample)}}><Users size={18}/>Load Savitri’s family</button></nav>
+  return <main lang={hi?"hi":"en"}>
+    <header><strong><HeartHandshake/> HaqMitra AI</strong><button className="lang" onClick={()=>language(!hi)}><Languages size={18}/>{hi?"English":"हिन्दी"}</button>
+    {family && <button onClick={()=>setFamily(null)}><RotateCcw size={16}/>{hi?"फिर शुरू करें":"Reset"}</button>}</header>
+    {!family ? <section className="landing">
+      <div className="hero">
+        <small>{hi?"परिवार सहायता गाइड · काल्पनिक उदाहरण":"FAMILY BENEFITS GUIDE · FICTIONAL DEMO"}</small>
+        <h1>{hi?"अपने परिवार के लिए सही योजना खोजें।":"Discover the benefits your family deserves."}</h1>
+        <p>{hi?"पाँच योजनाएँ जाँचें, अधूरे कागज़ पहचानें और यात्रा की तैयारी करें।":"Explore five schemes, catch missing paperwork and plan your visit before you leave home."}</p>
+        <nav><button className="primary" onClick={()=>{selectExample(false);setFamily({})}}>{hi?"पात्रता जाँचें":"Check my eligibility"}<ArrowRight size={18}/></button></nav>
+      </div>
+      <div className="samples">
+        <h2>{hi?"एक उदाहरण चुनें":"Try a sample family"}</h2>
+        {([
+          [Users,"Savitri’s family","सावित्री का परिवार","Widow, student and homebound elder","विधवा, छात्रा और घर से बाहर न जा सकने वाली बुज़ुर्ग"],
+          [Sprout,"Hari’s family","हरि का परिवार","Older farm worker with limited records","बुज़ुर्ग खेत मज़दूर, कम कागज़"],
+          [GraduationCap,"Neha’s family","नेहा का परिवार","Single parent, two pupils, higher income","एकल अभिभावक, दो स्कूली बच्चे, अधिक आय"]
+        ] as const).map(([Icon,en,name,info,desc],i)=><button key={i} onClick={()=>{selectExample(i===0);setFamily(i===0?sample:examples[i-1])}}>
+          <Icon/><span><b>{hi?name:en}</b>{hi?desc:info}</span><ArrowRight size={18}/>
+        </button>)}
+      </div>
     </section> : <>
-      <header><h1>Family checklist</h1><button onClick={()=>window.print()}><Printer size={18}/>Print / Save PDF</button></header>
-      <Guide family={family} update={setFamily} questions={questions}/>
-      <DocumentReport family={family} sample={example}/>
-      {matches.length>0 && <Roadmap family={family} matches={matches}/>}
+      <header><h1>{hi?"परिवार की चेकलिस्ट":"Family checklist"}</h1><button onClick={()=>window.print()}><Printer size={18}/>{hi?"प्रिंट / पीडीएफ़":"Print / Save PDF"}</button></header>
+      <Guide hi={hi} language={language} family={family} update={setFamily} questions={questions}/>
+      <DocumentReport hi={hi} family={family} sample={example}/>
+      {matches.length>0 && <Roadmap hi={hi} family={family} matches={matches}/>}
       <div className="grid">
-      <aside><h2>Family &amp; documents</h2>
+      <aside><h2>{hi?"परिवार और कागज़":"Family & documents"}</h2>
       {Object.entries(questions).map(([key,label])=>{
         const value=family[key as keyof Family];
-        return <label key={key}>{label}
+        return <label key={key}>{hi?hindi[key as keyof Family]:label}
           <select value={String(value)} onChange={e=>setFamily({...family,[key]:e.target.value==="undefined"?undefined:e.target.value==="true"})}>
-            <option value="undefined">Unsure</option><option value="true">Yes</option><option value="false">No</option>
+            <option value="undefined">{hi?"पता नहीं":"Unsure"}</option><option value="true">{hi?"हाँ":"Yes"}</option><option value="false">{hi?"नहीं":"No"}</option>
           </select></label>
       })}</aside>
       <div aria-live="polite">
-        <h2>Potential matches ({matches.length})</h2>
-        {!matches.length && <p>Review the questions below to see what still needs checking.</p>}
+        <h2>{hi?"संभावित योजनाएँ":"Potential matches"} ({matches.length})</h2>
+        {!matches.length && <p>{hi?"नीचे दिए गए सवाल और शर्तें देखें।":"Review the questions below to see what still needs checking."}</p>}
         {matches.map((m,i)=><article key={m.scheme}>
-          <small>{i<3?"PRIORITY "+(i+1):"ALSO WORTH CHECKING"}</small>
-          <h3>{m.scheme}</h3>{m.why.join(" · ")}
-          <p>{m.action}</p><b>Carry if available</b> — {m.carry}
+          <small>{i<3?(hi?"प्राथमिकता ":"PRIORITY ")+(i+1):hi?"यह भी जाँचें":"ALSO WORTH CHECKING"}</small>
+          <h3>{t(m.scheme)}</h3>{m.why.map(t).join(" · ")}
+          <p>{t(m.action)}</p><b>{hi?"उपलब्ध हो तो साथ लें":"Carry if available"}</b> — {t(m.carry)}
         </article>)}
-        <h2><ClipboardCheck/>Before travelling</h2>
-        <ul><li>Call first to confirm local rules, dates and accepted proof.</li>
-        {report.checks.map(c=><li key={c}>{c}</li>)}</ul>
+        <h2><ClipboardCheck/>{hi?"यात्रा से पहले":"Before travelling"}</h2>
+        <ul><li>{hi?"फ़ोन पर स्थानीय नियम, तारीखें और मान्य प्रमाण पूछें।":"Call first to confirm local rules, dates and accepted proof."}</li>
+        {report.checks.map(c=><li key={c}>{t(c)}</li>)}</ul>
         {[...report.pending,...report.excluded].map(m=><article key={m.scheme}>
-          <small>{m.status}</small><h3>{m.scheme}</h3>
-          {m.failed.length?"Unmet criteria — "+m.failed.join(", "):m.unknown.join(" ")}
+          <small>{t(m.status)}</small><h3>{t(m.scheme)}</h3>
+          {m.failed.length?(hi?"अधूरी शर्तें — ":"Unmet criteria — ")+m.failed.map(t).join(", "):m.unknown.map(t).join(" ")}
         </article>)}
       </div></div></>}
-    <footer>Demo · Problem 37 · Fictional rules only. Use synthetic answers. Guided buttons run locally. Only authorised officials decide eligibility.</footer>
+    <footer>{hi?"काल्पनिक उदाहरण · समस्या 37 · केवल काल्पनिक उत्तर दें। अंतिम निर्णय अधिकृत अधिकारी लेते हैं।":"Demo · Problem 37 · Fictional rules only. Use synthetic answers. Guided buttons run locally. Only authorised officials decide eligibility."}</footer>
   </main>
 }

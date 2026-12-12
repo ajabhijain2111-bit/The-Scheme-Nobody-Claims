@@ -1,4 +1,5 @@
-﻿import {useState} from "react";
+import {translate} from "./translate";
+import {useState} from "react";
 import {documents,indiaToday,type Papers} from "../lib/documents";
 import type {Family} from "../lib/screen";
 
@@ -15,32 +16,33 @@ function example(): Papers {
     disputed:true, issued:issued.toISOString().slice(0,10)};
 }
 
-export function DocumentReport({family,sample}:{family:Family,sample:boolean}){
+export function DocumentReport({family,sample,hi}:{hi:boolean,family:Family,sample:boolean}){
   const [papers,set]=useState<Papers>(()=>sample?example():{});
+  const t=translate(hi);
   const rows=documents(papers,family,indiaToday());
   return <article className="papers">
-    <small>DOCUMENT HEALTH</small>
-    <h2>{rows.filter(row=>!row.ok).length} items to check</h2>
+    <small>{hi?"कागज़ों की जाँच":"DOCUMENT HEALTH"}</small>
+    <h2>{rows.filter(row=>!row.ok).length} {hi?"बातें जाँचें":"items to check"}</h2>
     <details>
-      <summary>Compare fictional records</summary>
-      <p>Use made-up details only. These fields stay in this tab. Leave unknown dates blank.
-      {sample && " The sample issue day is illustrative."}</p>
+      <summary>{hi?"काल्पनिक कागज़ मिलाएँ":"Compare fictional records"}</summary>
+      <p>{hi?"काल्पनिक जानकारी ही दें। ये विवरण इसी टैब में रहते हैं। अनजान तारीख खाली छोड़ें।":"Use made-up details only. These fields stay in this tab. Leave unknown dates blank."}
+      {sample && (hi?" जारी होने की तारीख उदाहरण है।":" The sample issue day is illustrative.")}</p>
       <div className="fields">
       {fields.map(([key,label])=>{
         const name=key==="identity"||key==="ration";
-        return <label key={key}>{label}
+        return <label key={key}>{t(label)}
           <input type={name?"text":"date"} autoComplete="off" maxLength={60}
             value={papers[key]??""} onChange={e=>set({...papers,[key]:name?
               e.target.value.replace(/[^\p{L}\p{M} .'-]/gu,""):e.target.value})}/>
         </label>
       })}
-      <label>Birth date uncertain
+      <label>{hi?"जन्मतिथि पक्की नहीं":"Birth date uncertain"}
         <input type="checkbox" checked={!!papers.disputed}
           onChange={e=>set({...papers,disputed:e.target.checked})}/>
       </label></div>
     </details>
-    <div aria-live="polite">{rows.map(r=><div key={r.title} className="finding">
-      <b className={r.ok?"good":"check"}>{r.ok?"OK":"Check"} · {r.title}</b> {r.advice}
+    <div aria-live="polite">{rows.map(r=><div key={t(r.title)} className="finding">
+      <b className={r.ok?"good":"check"}>{r.ok?(hi?"सही":"OK"):(hi?"जाँचें":"Check")} · {t(r.title)}</b> {t(r.advice)}
     </div>)}</div>
   </article>
 }
