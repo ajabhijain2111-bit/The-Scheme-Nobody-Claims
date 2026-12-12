@@ -1,4 +1,5 @@
 "use client";
+import {Roadmap} from "./roadmap";
 import {DocumentReport} from "./documents";
 import {Guide} from "./guide";
 import {useState} from "react";
@@ -36,6 +37,7 @@ export default function Home(){
       <header><h1>Family checklist</h1><button onClick={()=>window.print()}><Printer size={18}/>Print / Save PDF</button></header>
       <Guide family={family} update={setFamily} questions={questions}/>
       <DocumentReport family={family} sample={example}/>
+      {matches.length>0 && <Roadmap family={family} matches={matches}/>}
       <div className="grid">
       <aside><h2>Family &amp; documents</h2>
       {Object.entries(questions).map(([key,label])=>{

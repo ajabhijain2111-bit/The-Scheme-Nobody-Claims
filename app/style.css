@@ -35,3 +35,13 @@ li{margin-bottom:8px}
 .good{color:#075e54}
 .check{color:#904809}
 @media print{.papers details{display:none}.finding{padding:1px 0}}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-bottom:20px}
+.paths section{padding:14px;background:#f6faf8;border-radius:14px}
+.paths h3{font:700 18px system-ui;margin:0}
+.paths label{align-items:flex-start;justify-content:flex-start;cursor:pointer}
+.paths input{flex:none;width:20px;height:20px;accent-color:#075e54}
+.paths em{display:block;color:#904809;font-size:15px}
+.paths progress{width:100%;accent-color:#075e54}
+.trip{padding:10px 0;border-top:1px solid #dae7e0}
+.trip strong{display:inline;font-size:inherit}
+@media print{.paths,.roadmap>small,.roadmap>p:first-of-type,.roadmap>h2:first-of-type{display:none}.roadmap p{font:inherit;margin:3px 0}.trip{padding:2px}}

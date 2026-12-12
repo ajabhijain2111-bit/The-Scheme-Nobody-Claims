@@ -43,7 +43,8 @@
         "lowIncome"
       ],
       "carry": "School ID, last report card and income proof",
-      "action": "Ask the teacher for the current form and closing date today."
+      "action": "Ask the teacher for the current form and closing date today.",
+      "desk": "School"
     },
     {
       "scheme": "Senior pension",
@@ -52,7 +53,8 @@
         "uncovered"
       ],
       "carry": "Age and address proof, payment details if available",
-      "action": "Ask the pension desk about accepted payment arrangements before travelling."
+      "action": "Ask the pension desk about accepted payment arrangements before travelling.",
+      "desk": "Pension desk"
     },
     {
       "scheme": "Widow pension",
@@ -61,7 +63,8 @@
         "lowIncome"
       ],
       "carry": "Identity, income and death records, bank proof",
-      "action": "Confirm accepted death proof with the pension desk."
+      "action": "Confirm accepted death proof with the pension desk.",
+      "desk": "Pension desk"
     },
     {
       "scheme": "Health card",
@@ -69,7 +72,8 @@
         "priority"
       ],
       "carry": "Ration card and current member list",
-      "action": "Check the household roster and enrolment status with the health desk."
+      "action": "Check the household roster and enrolment status with the health desk.",
+      "desk": "Health desk"
     },
     {
       "scheme": "Housing support",
@@ -79,7 +83,8 @@
         "lowIncome"
       ],
       "carry": "Residence and occupancy records",
-      "action": "Ask the village office what occupancy proof it accepts."
+      "action": "Ask the village office what occupancy proof it accepts.",
+      "desk": "Village office"
     }
   ]
 }

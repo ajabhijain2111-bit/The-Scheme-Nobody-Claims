@@ -96,3 +96,12 @@ valid-through date against the calendar day in India. The final day is
 included. A desk may still reject proof. The sample issue day is illustrative.
 Manual checks are independent of self-reported answers and do not change
 eligibility. Reset discards entries. Images and OCR are not supported yet.
+
+## Application roadmap
+
+Only matched fictional schemes enter the roadmap. Check a task once to
+update all applications sharing it. Undoing a prerequisite clears dependent
+steps. Percentages measure completed tasks, with equal weight per task.
+They never predict approval. Changing the task list or resetting the family
+clears progress. Desk groupings suggest calls to make before travelling.
+No office location, appointment or acceptance is guaranteed.
