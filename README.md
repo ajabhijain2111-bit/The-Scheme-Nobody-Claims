@@ -1,4 +1,43 @@
-# HaqMitra
+# HaqMitra AI | The Scheme Nobody Claims
+
+**Problem 37 ? Your family's guide to government benefits**
+
+A family can lose a day's wages travelling to an office with the wrong
+paperwork. HaqMitra screens five fictional schemes, points out conflicting
+records and groups preparation tasks by desk. The bilingual checklist works
+without an AI account once the app is installed.
+
+## Run the demonstration
+
+Use Node.js 26 and npm. From the extracted project folder run
+
+```sh
+npm ci
+npm run dashboard
+```
+
+Open http://localhost:3000 and select Savitri's family. Try changing the
+income answer, checking off a school task and switching to Hindi. Choose
+**Download PDF** for a single A4 page or **Print** for the browser print
+dialog. Export runs locally and includes no entered names or birth dates.
+The PDF uses an image to preserve Indic shaping, so its text cannot be
+selected. The HTML checklist remains available to screen readers.
+
+Read the [three-minute demo](DEMO_SCRIPT.md), [architecture](ARCHITECTURE.md),
+[test report](TEST_REPORT.md) and [submission notes](SUBMISSION.md).
+
+```mermaid
+flowchart LR
+  UI[Next.js dashboard] --> Rules[TypeScript rules and fictional JSON]
+  Rules --> Plan[Document checks and roadmap]
+  Plan --> PDF[Local A4 export]
+  UI -->|Optional descriptions| Eve[Eve session]
+  Eve --> Gemini
+  Eve -->|Text fallback| Groq
+  UI -->|Optional synthetic image| Vision[Sharp and Gemini]
+```
+
+## Separate public resource catalogue
 
 An independent public benefits guide built with [Vercel Eve](https://github.com/vercel/eve).
 The public catalogue runs in the terminal and routes requests to the
@@ -58,9 +97,7 @@ actual eligibility. No live government records are checked.
 
 Run `npm ci`, then `npm run dashboard`. Open http://localhost:3000 and
 select Savitri’s family or enter synthetic answers. Change the income
-answer to No to see both income-dependent matches drop. Print or save the
-checklist through the browser. Reset clears the answers. The English page
-runs the same rules locally without model calls. Use `npm run build` for
+answer to No to see both income-dependent matches drop. Reset clears the answers. Both languages use the same local rules. Use `npm run build` for
 a production build. Eve stays available separately via `npm run dev`.
 
 ## Eve providers

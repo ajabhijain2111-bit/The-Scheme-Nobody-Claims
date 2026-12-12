@@ -1,15 +1,11 @@
 import {translate} from "./translate";
-import {useState} from "react";
+
 import {plan,readiness,resolveSteps} from "../lib/plan";
 
-export function Roadmap({family,matches,hi}:{hi:boolean,family:Parameters<typeof plan>[0],matches:Parameters<typeof plan>[1]}){
-  const model=plan(family,matches);
-  return <Checklist hi={hi} key={JSON.stringify(model.steps)} {...model}/>;
-}
-
-function Checklist({steps,applications,hi}:ReturnType<typeof plan> & {hi:boolean}){
+export function Roadmap({steps,applications,hi,selected,set}:ReturnType<typeof plan> & {
+  hi:boolean,selected:Set<string>,set:(value:Set<string>)=>void
+}){
   const t=translate(hi);
-  const [selected,set]=useState(new Set<string>());
   const rows=resolveSteps(steps,selected);
   const done=new Set(rows.filter(r=>r.done).map(r=>r.id));
   function toggle(id:string){

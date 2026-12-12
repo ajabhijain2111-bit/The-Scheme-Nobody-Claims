@@ -4,7 +4,10 @@ import {hindi} from "../lib/guide";
 import examples from "../data/families.json";
 import {Languages, Sprout, GraduationCap} from "lucide-react";
 import {Roadmap} from "./roadmap";
-import {DocumentReport} from "./documents";
+import "@fontsource/noto-sans-devanagari/devanagari-400.css";
+import {plan} from "../lib/plan";
+import type {Papers} from "../lib/documents";
+import {DocumentReport,samplePapers} from "./documents";
 import {Guide} from "./guide";
 import {useState} from "react";
 import {HeartHandshake, Printer, RotateCcw, ArrowRight, ClipboardCheck, Users} from "lucide-react";
@@ -26,10 +29,30 @@ const questions: Record<keyof Family,string> = {
 export default function Home(){
   const [hi,language]=useState(false);
   const t=translate(hi);
-  const [family,setFamily]=useState<Family|null>(null);
+  const [family,changeFamily]=useState<Family|null>(null);
   const [example,selectExample]=useState(false);
   const report=screen(family??{});
   const matches=[...report.shortlist,...report.other];
+  const model=plan(family??{},matches);
+  const [papers,setPapers]=useState<Papers>({});
+  const [selected,setSelected]=useState(new Set<string>());
+  const [exporting,setExporting]=useState(false);
+  const [error,setError]=useState(false);
+  function setFamily(next:Family|null){
+    if(!next){setPapers({});setError(false)}
+    const r=screen(next??{});
+    if(!next||JSON.stringify(plan(next,[...r.shortlist,...r.other]).steps)!==JSON.stringify(model.steps))
+      setSelected(new Set());
+    changeFamily(next);
+  }
+  async function download(){
+    if(!family||exporting)return;
+    setExporting(true);setError(false);
+    try{
+      const {saveChecklist}=await import("./pdf");
+      await saveChecklist(family,papers,selected,hi);
+    }catch{setError(true)}finally{setExporting(false)}
+  }
   return <main lang={hi?"hi":"en"}>
     <header><strong><HeartHandshake/> HaqMitra AI</strong><button className="lang" onClick={()=>language(!hi)}><Languages size={18}/>{hi?"English":"हिन्दी"}</button>
     {family && <button onClick={()=>setFamily(null)}><RotateCcw size={16}/>{hi?"फिर शुरू करें":"Reset"}</button>}</header>
@@ -46,15 +69,18 @@ export default function Home(){
           [Users,"Savitri’s family","सावित्री का परिवार","Widow, student and homebound elder","विधवा, छात्रा और घर से बाहर न जा सकने वाली बुज़ुर्ग"],
           [Sprout,"Hari’s family","हरि का परिवार","Older farm worker with limited records","बुज़ुर्ग खेत मज़दूर, कम कागज़"],
           [GraduationCap,"Neha’s family","नेहा का परिवार","Single parent, two pupils, higher income","एकल अभिभावक, दो स्कूली बच्चे, अधिक आय"]
-        ] as const).map(([Icon,en,name,info,desc],i)=><button key={i} onClick={()=>{selectExample(i===0);setFamily(i===0?sample:examples[i-1])}}>
+        ] as const).map(([Icon,en,name,info,desc],i)=><button key={i} onClick={()=>{selectExample(i===0);setPapers(i===0?samplePapers():{});setFamily(i===0?sample:examples[i-1])}}>
           <Icon/><span><b>{hi?name:en}</b>{hi?desc:info}</span><ArrowRight size={18}/>
         </button>)}
       </div>
     </section> : <>
-      <header><h1>{hi?"परिवार की चेकलिस्ट":"Family checklist"}</h1><button onClick={()=>window.print()}><Printer size={18}/>{hi?"प्रिंट / पीडीएफ़":"Print / Save PDF"}</button></header>
+      <header><h1>{hi?"परिवार की चेकलिस्ट":"Family checklist"}</h1><nav>
+      <button className="primary pdf" disabled={exporting} onClick={download}>{exporting?"…":hi?"पीडीएफ़ डाउनलोड करें":"Download PDF"}</button>
+      <button onClick={()=>window.print()}><Printer size={18}/>{hi?"प्रिंट":"Print"}</button></nav></header>
+      {error&&<p role="alert">{hi?"पीडीएफ़ नहीं बन सकी। प्रिंट विकल्प आज़माएँ।":"Could not create PDF. Try Print instead."}</p>}
       <Guide hi={hi} language={language} family={family} update={setFamily} questions={questions}/>
-      <DocumentReport hi={hi} family={family} sample={example}/>
-      {matches.length>0 && <Roadmap hi={hi} family={family} matches={matches}/>}
+      <DocumentReport papers={papers} set={setPapers} hi={hi} family={family} sample={example}/>
+      {matches.length>0 && <Roadmap hi={hi} {...model} selected={selected} set={setSelected}/>}
       <div className="grid">
       <aside><h2>{hi?"परिवार और कागज़":"Family & documents"}</h2>
       {Object.entries(questions).map(([key,label])=>{

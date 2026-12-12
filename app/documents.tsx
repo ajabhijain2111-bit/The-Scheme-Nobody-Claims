@@ -1,6 +1,6 @@
 import {Upload} from "./upload";
 import {translate} from "./translate";
-import {useState} from "react";
+
 import {documents,indiaToday,type Papers} from "../lib/documents";
 import type {Family} from "../lib/screen";
 
@@ -10,15 +10,15 @@ const fields = [
   ["issued","Income certificate issued"],["expires","Printed valid through"]
 ] as const;
 
-function example(): Papers {
+export function samplePapers(): Papers {
   const issued = new Date(indiaToday());
   issued.setUTCMonth(issued.getUTCMonth()-14,1);
   return {identity:"Savitri Devi", ration:"Savitree Devi", birth:"1979-01-01",
     disputed:true, issued:issued.toISOString().slice(0,10)};
 }
 
-export function DocumentReport({family,sample,hi}:{hi:boolean,family:Family,sample:boolean}){
-  const [papers,set]=useState<Papers>(()=>sample?example():{});
+export function DocumentReport({family,sample,hi,papers,set}:{papers:Papers,set:(value:Papers)=>void,hi:boolean,family:Family,sample:boolean}){
+
   const t=translate(hi);
   const rows=documents(papers,family,indiaToday());
   return <article className="papers">
