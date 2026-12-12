@@ -78,11 +78,18 @@ export default function Home(){
       <button className="primary pdf" disabled={exporting} onClick={download}>{exporting?"…":hi?"पीडीएफ़ डाउनलोड करें":"Download PDF"}</button>
       <button onClick={()=>window.print()}><Printer size={18}/>{hi?"प्रिंट":"Print"}</button></nav></header>
       {error&&<p role="alert">{hi?"पीडीएफ़ नहीं बन सकी। प्रिंट विकल्प आज़माएँ।":"Could not create PDF. Try Print instead."}</p>}
+      <nav className="jump" aria-label={hi?"चेकलिस्ट के भाग":"Checklist sections"}>
+        <a href="#guide">{hi?"सवाल":"Questions"}</a>
+        <a href="#results">{hi?"योजनाएँ":"Matches"} ({matches.length})</a>
+        <a href="#papers">{hi?"कागज़":"Documents"}</a>
+        {matches.length>0&&<a href="#plan">{hi?"कार्य योजना":"Roadmap"}</a>}
+        <a href="#answers">{hi?"जवाब बदलें":"Edit answers"}</a>
+      </nav>
       <Guide hi={hi} language={language} family={family} update={setFamily} questions={questions}/>
       <DocumentReport papers={papers} set={setPapers} hi={hi} family={family} sample={example}/>
       {matches.length>0 && <Roadmap hi={hi} {...model} selected={selected} set={setSelected}/>}
       <div className="grid">
-      <aside><h2>{hi?"परिवार और कागज़":"Family & documents"}</h2>
+      <aside id="answers" tabIndex={-1}><h2>{hi?"परिवार और कागज़":"Family & documents"}</h2>
       {Object.entries(questions).map(([key,label])=>{
         const value=family[key as keyof Family];
         return <label key={key}>{hi?hindi[key as keyof Family]:label}
@@ -90,7 +97,7 @@ export default function Home(){
             <option value="undefined">{hi?"पता नहीं":"Unsure"}</option><option value="true">{hi?"हाँ":"Yes"}</option><option value="false">{hi?"नहीं":"No"}</option>
           </select></label>
       })}</aside>
-      <div aria-live="polite">
+      <div id="results" tabIndex={-1} aria-live="polite">
         <h2>{hi?"संभावित योजनाएँ":"Potential matches"} ({matches.length})</h2>
         {!matches.length && <p>{hi?"नीचे दिए गए सवाल और शर्तें देखें।":"Review the questions below to see what still needs checking."}</p>}
         {matches.map((m,i)=><article key={m.scheme}>

@@ -78,3 +78,15 @@ main:lang(hi) h1{font-family:system-ui;letter-spacing:normal;line-height:1.35}
 .upload button:disabled{opacity:.6;cursor:default}
 .upload [role=alert]{color:#913710}
 @media print{.upload{display:none}}
+.jump{gap:6px;margin:0 0 20px;padding:6px;background:#e4ede6;border-radius:20px}
+.jump a{padding:11px 14px;border-radius:16px;color:#084c44;text-decoration:none;font-weight:600}
+.jump a:hover,.jump a:focus-visible{background:#fff}
+main [tabindex="-1"]{scroll-margin-top:14px}
+@media(max-width:480px){
+  .jump{gap:2px}
+  .jump a{padding:11px 9px;font-size:15px}
+  main>header h1{font-size:34px;margin:12px 0}
+  .grid aside{max-height:none}
+  .grid aside label{flex-wrap:wrap}
+}
+@media print{.jump{display:none}}

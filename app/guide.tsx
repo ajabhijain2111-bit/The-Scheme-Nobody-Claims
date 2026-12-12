@@ -1,3 +1,4 @@
+import {redact} from "../lib/privacy";
 import {useState,useRef,useEffect} from "react";
 import {answer,hindi,nextQuestion} from "../lib/guide";
 import type {Family} from "../lib/screen";
@@ -20,19 +21,21 @@ export function Guide({family,update,questions,hi,language}:{hi:boolean,language
     if(busy||!key)return;
     const reply=answer(value);
     if(reply!==undefined)return apply({[key]:reply??undefined});
+    const masked=redact(value);
+    edit(masked);
     loading(true);failed(false);
     const controller=new AbortController();
     request.current=controller;
     try{
       const r=await fetch("/api/extract",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({text:value}),signal:controller.signal});
+        body:JSON.stringify({text:masked}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(50000)])});
       if(!r.ok)throw Error();
       const facts=await r.json();
       if(!Object.keys(facts).length)throw Error();
       review(facts);
     }catch{failed(true)}finally{loading(false)}
   }
-  return <article className="guide" lang={hi?"hi":"en"}>
+  return <article id="guide" tabIndex={-1} className="guide" lang={hi?"hi":"en"}>
     <header><h2>{hi?"परिवार की जानकारी":"Guided family check"}</h2>
       <button onClick={()=>language(!hi)}>{hi?"English":"हिन्दी"}</button></header>
     <div aria-live="polite">
@@ -42,7 +45,7 @@ export function Guide({family,update,questions,hi,language}:{hi:boolean,language
       <button onClick={()=>review(null)}>{hi?"बदलें":"Revise"}</button></nav></>:key?<><p>{labels[key]}</p>
       <nav>{choices.map(c=><button disabled={busy} key={c} onClick={()=>send(c)}>{c}</button>)}</nav>
       <form onSubmit={e=>{e.preventDefault();send(text)}}>
-      <input aria-label={hi?"जवाब":"Family answer"} disabled={busy} required maxLength={500}
+      <input autoComplete="off" spellCheck={false} aria-label={hi?"जवाब":"Family answer"} disabled={busy} required maxLength={500}
         placeholder={hi?"हाँ, नहीं या परिवार की जानकारी":"Haan, nahi, or describe a fictional family"} value={text} onChange={e=>edit(e.target.value)}/>
       <button className="primary" disabled={busy||!text.trim()}>{busy?"…":hi?"भेजें":"Send"}</button></form>
       <div>{hi?"बटन ऑफलाइन चलते हैं। विवरण AI को भेजा जा सकता है। असली जानकारी न दें।":"Buttons work offline. Descriptions may go to Eve and AI providers. Use fictional details only. No names or numbers."}</div>

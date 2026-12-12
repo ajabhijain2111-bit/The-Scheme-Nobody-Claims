@@ -14,7 +14,7 @@ export function Roadmap({steps,applications,hi,selected,set}:ReturnType<typeof p
     set(new Set(resolveSteps(steps,next).filter(r=>r.done).map(r=>r.id)));
   }
   const desks=Array.from(new Set(applications.map(a=>a.desk)));
-  return <article className="roadmap">
+  return <article id="plan" tabIndex={-1} className="roadmap">
     <small>{hi?"आवेदन की योजना":"APPLICATION ROADMAP"}</small>
     <h2>{hi?"आज क्या कर सकते हैं?":"What can you do today?"}</h2>
     <p>{hi?"कोई भी खुला काम शुरू करें। साझा काम सभी संबंधित योजनाओं में गिने जाते हैं। प्रतिशत केवल तैयारी दिखाता है। योजना बदलने पर प्रगति मिटती है।":"Start any unlocked step. Shared checks count across schemes. Readiness measures checklist completion only. Changing the plan resets progress."}</p>

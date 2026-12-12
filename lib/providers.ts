@@ -1,12 +1,9 @@
+import {redact} from "./privacy.ts";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createGroq } from "@ai-sdk/groq";
 
 type Model = ReturnType<ReturnType<typeof createGoogleGenerativeAI>["languageModel"]>;
 type Options = Parameters<Model["doGenerate"]>[0];
-
-export function redact(text: string) {
-  return text.replace(/(?:\p{Nd}[ .-]?){8,}\p{Nd}/gu, "[redacted]");
-}
 
 export function familyModel(env: NodeJS.ProcessEnv = process.env): Model {
   const google = createGoogleGenerativeAI({apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY});

@@ -1,15 +1,16 @@
 import {Client} from "eve/client";
 import {z} from "zod";
 import {flags} from "../../../lib/flags";
-import {redact} from "../../../lib/providers";
+import {redact} from "../../../lib/privacy";
 
 const requestSchema=z.strictObject({text:z.string().trim().min(1).max(500)});
 let start=0, count=0;
 export async function POST(req:Request){
   const fail=(status:number)=>Response.json({error:"Use guided answers"},{status});
   if(!process.env.EVE_BASE_URL) return fail(503);
-  if(!req.headers.get("content-type")?.startsWith("application/json") ||
-     Number(req.headers.get("content-length")??Infinity)>4096) return fail(400);
+  const length=Number(req.headers.get("content-length"));
+  if(req.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json" ||
+     !Number.isSafeInteger(length)||length<1||length>4096) return fail(400);
   const input=requestSchema.safeParse(await req.json().catch(()=>null));
   if(!input.success) return fail(400);
   if(Date.now()-start>=60000){start=Date.now();count=0}

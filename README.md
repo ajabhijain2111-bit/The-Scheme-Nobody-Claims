@@ -117,8 +117,7 @@ With both keys, synthetic text may reach either provider. Gemini
 3.1 Flash-Lite runs first. Transient failures before generation or stream
 startup trigger Groq GPT-OSS 20B then 120B with short backoff. Each attempt
 has a 25 second timeout including streaming. Streams are never replayed
-after opening. File prompts require Gemini. Long digit sequences in text
-are masked but this cannot anonymise files or detect every identifier.
+after opening. File prompts require Gemini. The dashboard masks long digit sequences, labelled PINs and OTPs, and common email formats before sending descriptions. The server repeats the check but this cannot anonymise files or detect every identifier.
 Use fictional data exclusively. Check account quotas and billing before use.
 Without keys, use `npm run dashboard` or `npm run demo`.
 
