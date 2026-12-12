@@ -21,3 +21,8 @@ footer{padding:22px 0;border-top:1px solid #dae7e0;color:#465f59}
 li{margin-bottom:8px}
 @media(max-width:760px){.grid{display:block}aside{max-height:45vh;overflow:auto}header{margin-bottom:16px}}
 @media print{body,small,footer{font:10pt/1.2 sans-serif}main{padding:0}aside,button{display:none}.grid{display:block}article{break-inside:avoid;padding:6px;margin:4px 0}h1,h2,h3,p,li,ul{font-size:11pt;margin:4px 0}footer{padding:6px}}
+.guide{background:#edf6ef}
+.guide form{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.guide input{min-width:0;flex:1 1 230px;font:inherit;padding:10px;border:1px solid #597c70;border-radius:12px}
+.guide button:disabled{opacity:.6;cursor:default}
+@media print{.guide{display:none}}

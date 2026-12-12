@@ -1,4 +1,5 @@
-﻿"use client";
+"use client";
+import {Guide} from "./guide";
 import {useState} from "react";
 import {HeartHandshake, Printer, RotateCcw, ArrowRight, ClipboardCheck, Users} from "lucide-react";
 import {screen, type Family} from "../lib/screen";
@@ -31,6 +32,7 @@ export default function Home(){
       <button onClick={()=>setFamily(sample)}><Users size={18}/>Load Savitri’s family</button></nav>
     </section> : <>
       <header><h1>Family checklist</h1><button onClick={()=>window.print()}><Printer size={18}/>Print / Save PDF</button></header>
+      <Guide family={family} update={setFamily} questions={questions}/>
       <div className="grid">
       <aside><h2>Family &amp; documents</h2>
       {Object.entries(questions).map(([key,label])=>{
@@ -56,6 +58,6 @@ export default function Home(){
           {m.failed.length?"Unmet criteria — "+m.failed.join(", "):m.unknown.join(" ")}
         </article>)}
       </div></div></>}
-    <footer>Offline demo · Problem 37 · Fictional rules only. Use synthetic answers. Answers stay in this tab. Only authorised officials decide eligibility.</footer>
+    <footer>Demo · Problem 37 · Fictional rules only. Use synthetic answers. Guided buttons run locally. Only authorised officials decide eligibility.</footer>
   </main>
 }

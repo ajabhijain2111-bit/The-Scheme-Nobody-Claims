@@ -75,3 +75,15 @@ after opening. File prompts require Gemini. Long digit sequences in text
 are masked but this cannot anonymise files or detect every identifier.
 Use fictional data exclusively. Check account quotas and billing before use.
 Without keys, use `npm run dashboard` or `npm run demo`.
+
+## Guided conversation
+
+The dashboard asks one question at a time in English or Hindi. Short replies
+like haan, nahi and pata nahi work locally. Longer descriptions use Eve.
+Start the keyed agent with `npm run dev`. In the dashboard server environment
+set EVE_BASE_URL to the local Eve HTTP origin printed at startup, then run
+`npm run dashboard`. Only use a trusted private Eve endpoint. The local demo
+route limits extractions to ten per minute per process. Each description
+starts a separate session and requests structured flags. Review them before
+applying. Reset clears browser state. Providers may retain submitted text.
+Only use fictional data. The detailed checklist remains in English.
