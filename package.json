@@ -12,7 +12,8 @@
     "dashboard": "next dev",
     "build": "next build --webpack",
     "build:agent": "eve build",
-    "verify:agent": "node scripts/verify-agent.mjs"
+    "verify:agent": "node scripts/verify-agent.mjs",
+    "test:e2e": "node scripts/journey.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.139",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
+    "playwright-core": "^1.66.0",
     "typescript": "latest"
   }
 }

@@ -6,21 +6,27 @@ The following checks require no provider keys.
 
 | Check | Outcome |
 | --- | --- |
-| npm ci | Installed 64 packages from the lockfile |
+| npm ci | Installed 65 packages from the lockfile |
 | npm run verify:agent | Local Eve ready, three authored tools and six skills discovered, empty session created and clear accepted |
 | npm run build:agent | Produced .output with a warning about the unavailable local Docker sandbox |
 | npm test | 32 passed, 0 failed |
 | TypeScript no-emit check | Passed |
 | npm run build | Next.js production build passed |
-| Browser PDF exercise | Three sample households in English and Hindi at 375 px viewport |
-| PDF parsing | All six generated blobs contained one A4 page with a 1488 by 2105 image |
+| npm run test:e2e | Three sample households in English and Hindi at 375 px viewport |
+| PDF parsing | All six browser downloads had the expected language filename and one A4 page |
 | Visual review | Savitri's English and Hindi pages showed the completed teacher task, 33% readiness, warnings and footer |
 | Earlier browser checks | Language changes, reset, dependency undo, mobile width and simulated image review passed |
 
-Headless Edge did not save downloads automatically. The browser check
-captured the blobs from the download links. Native save dialogs and
-physical printing were not verified. Live Gemini, Groq and hosted Eve
-calls were not tested. Provider tests used simulated network responses.
+Playwright Core captured actual downloads from headless Edge. The clean
+run passed without browser errors, external requests or AI calls. It verified
+match counts of four, two and zero, the sample document warnings, a blocked
+task, 33% scholarship progress across languages, a correction that cleared
+progress, and a fresh profile accepting a Hinglish quick reply. An earlier
+run found a missing favicon. Adding the application icon fixed the 404.
+
+The native save dialog and physical printing were not tested. Live Gemini,
+Groq and hosted Eve calls remain unverified. Provider tests used simulated
+network responses.
 
 To repeat the PDF exercise, run the dashboard, select each family,
 download in both languages and open each file. On Savitri's sample

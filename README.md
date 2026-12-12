@@ -62,6 +62,18 @@ Run `npm run build:agent` for Eve and `npm run build` for Next.js.
 See [deployment preparation](ARCHITECTURE.md#deployment-preparation)
 before enabling any hosted features.
 
+## Browser journey
+
+After installation, run `npm run build` and `npm run test:e2e`. The test
+starts a temporary local production server and runs Playwright Core with
+an installed Microsoft Edge browser. For an installed Google Chrome browser,
+set BROWSER_CHANNEL to chrome. No additional browser is installed by npm.
+
+The test checks three households, English and Hindi PDF downloads, a
+correction that removes two matches, reset and a Hinglish quick reply.
+It fails on browser errors, third-party requests or dashboard API calls.
+It deliberately exercises the offline flow. Live AI requires separate tests.
+
 ## Testing
 
 Run `npm ci` then `npm test` for offline catalogue and family checks. These tests do not call a model.
