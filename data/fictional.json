@@ -1,0 +1,85 @@
+{
+  "isFictional": true,
+  "source": "Problem 37, invented demonstration criteria",
+  "rules": {
+    "lowIncome": {
+      "question": "Is annual family income at most Rs 100,000?",
+      "condition": "Within demo income limit"
+    },
+    "student": {
+      "question": "Is a girl enrolled in class 9 or 10?",
+      "condition": "Girl in class 9 or 10"
+    },
+    "senior": {
+      "question": "Is someone 60 or older?",
+      "condition": "Age 60+"
+    },
+    "uncovered": {
+      "question": "Does that senior receive no pension?",
+      "condition": "No existing pension"
+    },
+    "widowed": {
+      "question": "Is the applicant widowed?",
+      "condition": "Widowed"
+    },
+    "priority": {
+      "question": "Is this a priority household on the ration card?",
+      "condition": "Priority household"
+    },
+    "rural": {
+      "question": "Is the home rural?",
+      "condition": "Rural residence"
+    },
+    "noPermanentHome": {
+      "question": "Does the family lack a permanent home?",
+      "condition": "No permanent home"
+    }
+  },
+  "schemes": [
+    {
+      "scheme": "Girls scholarship",
+      "rules": [
+        "student",
+        "lowIncome"
+      ],
+      "carry": "School ID, last report card and income proof",
+      "action": "Ask the teacher for the current form and closing date today."
+    },
+    {
+      "scheme": "Senior pension",
+      "rules": [
+        "senior",
+        "uncovered"
+      ],
+      "carry": "Age and address proof, payment details if available",
+      "action": "Ask the pension desk about accepted payment arrangements before travelling."
+    },
+    {
+      "scheme": "Widow pension",
+      "rules": [
+        "widowed",
+        "lowIncome"
+      ],
+      "carry": "Identity, income and death records, bank proof",
+      "action": "Confirm accepted death proof with the pension desk."
+    },
+    {
+      "scheme": "Health card",
+      "rules": [
+        "priority"
+      ],
+      "carry": "Ration card and current member list",
+      "action": "Check the household roster and enrolment status with the health desk."
+    },
+    {
+      "scheme": "Housing support",
+      "rules": [
+        "rural",
+        "noPermanentHome",
+        "lowIncome"
+      ],
+      "carry": "Residence and occupancy records",
+      "action": "Ask the village office what occupancy proof it accepts."
+    }
+  ]
+}

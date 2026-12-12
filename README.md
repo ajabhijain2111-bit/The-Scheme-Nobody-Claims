@@ -35,3 +35,21 @@ same rules, but chat messages can be processed by the model provider.
 Check the [PMUY criteria](https://www.pmuy.gov.in/ujjwala2.html) before release.
 This covers the three listed conditions only. Uncertainty ends the check with
 guidance to verify the condition. Use Back to correct an answer.
+
+## Fictional family screening (Problem 37)
+
+Run `npm run demo` for Savitri's synthetic household. This offline command
+needs no API keys or installed packages. The browser walkthrough remains
+separate. Never supply real personal details to the agent.
+
+In Eve, try "Fictional demo. A widow has a daughter in class 9. Household
+income is within the demo limit. There is no death certificate. What next?"
+Expect scholarship and widow pension leads plus a death registration check.
+Then try "Correction, income exceeds the demo limit." Both leads should drop.
+
+Eve calls `screen_family` with boolean facts. The TypeScript evaluator uses
+`data/fictional.json` in priority order, with school and senior checks first.
+The thresholds are invented. Missing facts prompt follow-up questions.
+Missing documents affect preparation only. Each run covers one applicant
+per role. Evaluate different seniors separately. Only officials can decide
+actual eligibility. No live government records are checked.
