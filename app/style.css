@@ -62,7 +62,8 @@ button{transition:background .18s,color .18s}
 .samples b{display:block;font-size:18px;color:#073f38}
 .samples button:hover{background:#fff2d7}
 .samples svg{flex:none;color:#a04c00}
-.samples svg:last-child{margin-left:auto;color:#075e54}
+.hero .notice{font-size:16px;max-width:46ch;margin-bottom:0}
+select{appearance:none;padding-right:32px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M2 2l5 5 5-5' fill='none' stroke='%23075e54' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center}
 article,aside{box-shadow:0 4px 14px #173b3007}
 .guide,.papers,.roadmap{padding:clamp(16px,2.6vw,32px);border-radius:22px}
 .guide{background:#e4f3ec}

@@ -8,6 +8,7 @@ node_modules/
 .output/
 uploads/
 demo-pdfs/
+.test-site/
 *.tmp
 next-env.d.ts
 *.tsbuildinfo

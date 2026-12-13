@@ -11,6 +11,7 @@
     "test": "node --test tests/*.test.mjs",
     "dashboard": "next dev",
     "build": "next build --webpack",
+    "build:testing": "node scripts/build-testing.mjs",
     "build:agent": "eve build",
     "verify:agent": "node scripts/verify-agent.mjs",
     "test:e2e": "node scripts/journey.mjs"

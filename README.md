@@ -7,6 +7,14 @@ The rules are invented for this exercise. Only officials decide real claims.
 
 ## Try the family dashboard
 
+[Open the public testing demo](https://haqmitra-family-demo.intentcrystal64.chatgpt.site).
+Choose Savitri’s family, complete one task, switch languages and download
+the checklist. Use fictional answers only. This static version has no
+server routes, provider keys or document uploads. Anyone with the link
+can open it. Reset clears answers in the tab. Downloaded files remain.
+
+For the full local version, follow these steps.
+
 Use Node.js 24 and npm. Open a terminal inside the extracted HaqMitra folder.
 
 ```sh

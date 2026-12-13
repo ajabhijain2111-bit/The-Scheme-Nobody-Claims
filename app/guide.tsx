@@ -21,6 +21,7 @@ export function Guide({family,update,questions,hi,language}:{hi:boolean,language
     if(busy||!key)return;
     const reply=answer(value);
     if(reply!==undefined)return apply({[key]:reply??undefined});
+    if(process.env.NEXT_PUBLIC_TEST_DEMO==="1")return;
     const masked=redact(value);
     edit(masked);
     loading(true);failed(false);
@@ -44,12 +45,14 @@ export function Guide({family,update,questions,hi,language}:{hi:boolean,language
       <nav><button onClick={()=>apply(draft)}>{hi?"सही है":"Confirm"}</button>
       <button onClick={()=>review(null)}>{hi?"बदलें":"Revise"}</button></nav></>:key?<><p>{labels[key]}</p>
       <nav>{choices.map(c=><button disabled={busy} key={c} onClick={()=>send(c)}>{c}</button>)}</nav>
+      {process.env.NEXT_PUBLIC_TEST_DEMO==="1"?<p>{hi?"केवल काल्पनिक जवाब दें। जवाब इसी टैब में रहते हैं।":"Use fictional answers only. Answers stay in this tab."}</p>:<>
       <form onSubmit={e=>{e.preventDefault();send(text)}}>
       <input autoComplete="off" spellCheck={false} aria-label={hi?"जवाब":"Family answer"} disabled={busy} required maxLength={500}
         placeholder={hi?"हाँ, नहीं या परिवार की जानकारी":"Haan, nahi, or describe a fictional family"} value={text} onChange={e=>edit(e.target.value)}/>
       <button className="primary" disabled={busy||!text.trim()}>{busy?"…":hi?"भेजें":"Send"}</button></form>
       <div>{hi?"बटन ऑफलाइन चलते हैं। विवरण Gemini या Groq को भेजा जा सकता है। केवल काल्पनिक जानकारी दें।":"Buttons work offline. Descriptions may go to Gemini or Groq. Use fictional details only. No names or identifiers."}</div>
       {error&&<p role="alert">{hi?"जानकारी पढ़ नहीं पाए। फिर भेजें या ऊपर बटन चुनें।":"Couldn’t extract facts. Send again or use the buttons above."}</p>}
+      </>}
     </>:<p>{hi?"जवाब नीचे जाँचें।":"Review your answers below."}</p>}
     </div></article>
 }

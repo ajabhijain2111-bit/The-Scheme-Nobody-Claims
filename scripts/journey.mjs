@@ -8,9 +8,10 @@ import {chromium} from "playwright-core";
 import {PDFDocument} from "pdf-lib";
 
 const live=process.argv.includes("--live");
+const testing=process.argv.includes("--testing");
 const samples=process.argv.includes("--save-samples");
 const fallback=process.argv.includes("--live-fallback");
-if(live&&fallback)throw Error("Choose one live browser mode");
+if([testing,live,fallback].filter(Boolean).length>1)throw Error("Choose one browser mode");
 if(fallback&&!process.env.GROQ_API_KEY)throw Error("Live fallback requires Groq");
 if(live&&!process.env.GOOGLE_GENERATIVE_AI_API_KEY)throw Error("Live browser check requires Gemini");
 const socket=createServer();
@@ -21,7 +22,7 @@ socket.close();
 await once(socket,"close");
 const origin="http://127.0.0.1:"+port;
 const preload=fallback?["--import","./scripts/simulate-gemini-limit.mjs"]:[];
-const server=spawn(process.execPath,[...preload,"node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",String(port)],{
+const server=testing?spawn("python",["-m","http.server",String(port),"--bind","127.0.0.1","--directory",".test-site/out"],{windowsHide:true,stdio:"ignore"}):spawn(process.execPath,[...preload,"node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",String(port)],{
   windowsHide:true,stdio:fallback?["ignore","inherit","inherit","ipc"]:"inherit",
   env:{...process.env,EVE_BASE_URL:"",
     GOOGLE_GENERATIVE_AI_API_KEY:fallback?"simulated-limit":live?process.env.GOOGLE_GENERATIVE_AI_API_KEY:"",
@@ -67,7 +68,10 @@ try {
     assert.equal(await at(".paths section").count(),count);
     if(i===0){
       await at("#papers summary").click();
-      await at(".upload").waitFor();
+      if(testing){
+        assert.equal(await at('input[type="file"],.guide form').count(),0);
+        await at("#papers .fields").waitFor();
+      }else await at(".upload").waitFor();
       const report=await at("#papers").innerText();
       for(const pattern of [/Spellings differ/,/Validity unknown/,/Missing\./])assert.match(report,pattern);
       const tasks=at(".paths section").first().locator("input");
@@ -109,8 +113,11 @@ try {
   assert.equal(await at("#results article small").first().innerText().then(s=>s.toLowerCase()),"more information required");
   await at("#papers summary").click();
   assert.equal(await at("#papers .fields input").first().inputValue(),"");
-  await at(".guide input").fill("haan");
-  await at(".guide form button").click();
+  if(testing)await page.getByRole("button",{name:"Yes",exact:true}).click();
+  else{
+    await at(".guide input").fill("haan");
+    await at(".guide form button").click();
+  }
   assert.equal(await at("#answers select").nth(1).inputValue(),"true");
   await reset();
   assert.deepEqual(errors,[]);

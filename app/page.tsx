@@ -10,7 +10,7 @@ import type {Papers} from "../lib/documents";
 import {DocumentReport,samplePapers} from "./documents";
 import {Guide} from "./guide";
 import {useState} from "react";
-import {HeartHandshake, Printer, RotateCcw, ArrowRight, ClipboardCheck, Users} from "lucide-react";
+import {HeartHandshake, Printer, RotateCcw, ClipboardCheck, Users} from "lucide-react";
 import {screen, type Family} from "../lib/screen";
 import data from "../data/fictional.json";
 import sample from "../data/savitri.json";
@@ -61,7 +61,8 @@ export default function Home(){
         <small>{hi?"परिवार सहायता गाइड · काल्पनिक उदाहरण":"FAMILY BENEFITS GUIDE · FICTIONAL DEMO"}</small>
         <h1>{hi?"अपने परिवार के लिए सही योजना खोजें।":"Discover the benefits your family deserves."}</h1>
         <p>{hi?"पाँच योजनाएँ जाँचें, अधूरे कागज़ पहचानें और यात्रा की तैयारी करें।":"Explore five schemes, catch missing paperwork and plan your visit before you leave home."}</p>
-        <nav><button className="primary" onClick={()=>{selectExample(false);setFamily({})}}>{hi?"पात्रता जाँचें":"Check my eligibility"}<ArrowRight size={18}/></button></nav>
+        <nav><button className="primary" onClick={()=>{selectExample(false);setFamily({})}}>{hi?"पात्रता जाँचें":"Check my eligibility"}</button></nav>
+        {process.env.NEXT_PUBLIC_TEST_DEMO==="1"&&<p className="notice">{hi?"परीक्षण के लिए काल्पनिक जवाब दें। जवाब इसी टैब में रहते हैं। यहाँ AI और फ़ाइल अपलोड बंद हैं।":"For testing, use fictional answers only. Answers stay in this tab. AI and uploads are off."}</p>}
       </div>
       <div className="samples">
         <h2>{hi?"एक उदाहरण चुनें":"Try a sample family"}</h2>
@@ -70,7 +71,7 @@ export default function Home(){
           [Sprout,"Hari’s family","हरि का परिवार","Older farm worker with limited records","बुज़ुर्ग खेत मज़दूर, कम कागज़"],
           [GraduationCap,"Neha’s family","नेहा का परिवार","Single parent, two pupils, higher income","एकल अभिभावक, दो स्कूली बच्चे, अधिक आय"]
         ] as const).map(([Icon,en,name,info,desc],i)=><button key={i} onClick={()=>{selectExample(i===0);setPapers(i===0?samplePapers():{});setFamily(i===0?sample:examples[i-1])}}>
-          <Icon/><span><b>{hi?name:en}</b>{hi?desc:info}</span><ArrowRight size={18}/>
+          <Icon/><span><b>{hi?name:en}</b>{hi?desc:info}</span>
         </button>)}
       </div>
     </section> : <>
