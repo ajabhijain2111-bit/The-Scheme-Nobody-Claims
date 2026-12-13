@@ -1,5 +1,16 @@
 # Verification report
 
+## Local Eve conversation, 13 December 2026
+
+The first live checks exposed an unnecessary shell dependency and confusion
+between income level and certificate acceptance. Optional default tools are
+now disabled. The revised agent passed a two-turn live check against the
+actual screen_family call inputs and results. It found the scholarship and
+widow pension, then excluded both after an income correction. Both calls
+preserved the missing death certificate and omitted certificate validity.
+Run `node --env-file=.env.local scripts/verify-agent.mjs --live` to
+repeat with provider quota. Generated language and tool use can vary.
+
 ## Dashboard APIs, 13 December 2026
 
 All 33 automated tests and the production build passed. Direct calls to
