@@ -53,9 +53,11 @@ pricing, privacy notices and appropriate approval before real use.
 4. After verifying consent and template delivery, schedule
    `node scripts/send-digest.mjs` daily, for example at 09:00 Asia/Kolkata,
    on a trusted scheduler with only DIGEST_SECRET. The endpoint uses
-   the hosted token and returns counts only. It checks for new combinations
-   of matches, headlines and 30, 14, 7, 3, 1, 0 and −1 day reminders.
-   Identical consecutive digests are suppressed. The message directs
+   the hosted token and returns counts only. It checks for newly seen
+   matches, headlines and deadline windows starting 30, 14, 7, 3 and 1
+   days before the date, on the date and one day after it. A missed
+   run catches up once in the current window. Removing or reordering
+   entries alone does not trigger a message. The message directs
    users to the private inbox. Acceptance does not confirm delivery.
    Monitor failures and rerun failed jobs. No schedule is active yet.
 

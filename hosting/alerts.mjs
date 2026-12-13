@@ -55,6 +55,25 @@ export async function webhook(request,env){
   }
   return send({ok:true});
 }
+// Each window stays open until the next one, so a missed run can catch up.
+// Ignore undated entries and old expiries. The inbox still displays them.
+const windows=[-1,0,1,3,7,14,30];
+export async function reminderState(alerts,stories,previous){
+  const keys=new Set(stories.map(s=>"news:"+s.id));
+  for(const alert of alerts){
+    let window="match";
+    if(alert.kind!=="match"){
+      if(alert.days===null||alert.days< -1||alert.days>30)continue;
+      window=windows.find(n=>alert.days<=n);
+    }
+    const key=await fingerprint(JSON.stringify([alert.member,alert.kind,alert.title,alert.date,window]));
+    keys.add(key);
+  }
+  const current=[...keys].sort();
+  const saved=previous?.startsWith("[")?new Set(JSON.parse(previous)):new Set();
+  return {state:JSON.stringify(current),notify:current.some(key=>!saved.has(key))};
+}
+
 // The approved template contains a fixed link to the signed-in inbox. No profile data leaves the Site.
 export async function digest(request,env,notices){
   if(!ready(env)||request.method!=="POST"||request.headers.get("authorization")!=="Bearer "+env.DIGEST_SECRET)return send({},403);
@@ -64,12 +83,11 @@ export async function digest(request,env,notices){
   const rows=(await db.prepare("SELECT a.handle,a.phone,a.last_digest,h.members FROM access a JOIN households h ON a.owner=h.owner WHERE a.phone IS NOT NULL").all()).results;
   let accepted=0,failed=0;
   for(const row of rows){
-    const alerts=notices(JSON.parse(row.members),today).filter(n=>n.kind==="match"||[30,14,7,3,1,0,-1].includes(n.days));
-    if(!alerts.length&&!stories.length)continue;
-    const signature=await fingerprint(JSON.stringify([alerts,stories.map(s=>s.id)]));
+    const alerts=notices(JSON.parse(row.members),today);
+    const {state:signature,notify}=await reminderState(alerts,stories,row.last_digest);
     if(row.last_digest===signature)continue;
     const claim=await db.prepare("UPDATE access SET last_digest=? WHERE handle=? AND phone=? AND last_digest IS ?").bind(signature,row.handle,row.phone,row.last_digest).run();
-    if(!claim.meta.changes)continue;
+    if(!claim.meta.changes||!notify)continue;
     try{
       const res=await fetch("https://graph.facebook.com/"+env.WA_GRAPH_VERSION+"/"+env.WA_PHONE_ID+"/messages",{
         method:"POST",headers:{Authorization:"Bearer "+env.WA_TOKEN,"Content-Type":"application/json"},

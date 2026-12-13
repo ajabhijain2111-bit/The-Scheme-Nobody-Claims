@@ -76,6 +76,22 @@ test("households enforce consent, isolation, single use, read-only sharing and d
 test("news links use official IDs and filter unrelated press releases",()=>{
   assert.deepEqual(notifications.extractNews("<a title='Scholarship scheme opens' href='/PressReleaseDetail.aspx?PRID=123456'><a title='Sports' href='/PressReleaseDetail.aspx?PRID=555555'>"),[{id:"123456",title:"Scholarship scheme opens"}]);
 });
+test("missed runs catch up once per window without alerting on removal, reordering or unknown dates",async()=>{
+  const reminder={kind:"document",member:"Dadi",title:"Certificate",date:"2027-01-01"};
+  const run=(days,previous,news=[])=>notifications.reminderState([{...reminder,days}],news,previous);
+  const first=await run(29,null,[{id:"23"},{id:"45"}]);
+  assert.equal(first.notify,true);
+  assert.doesNotMatch(first.state,/Dadi|Certificate/);
+  assert.equal((await run(28,first.state,[{id:"45"},{id:"23"}])).notify,false);
+  assert.equal((await run(15,first.state)).notify,false);
+  const next=await run(12,first.state);
+  assert.equal(next.notify,true);
+  assert.equal((await run(9,next.state)).notify,false);
+  assert.equal((await run(9,next.state,[{id:"99"}])).notify,true);
+  assert.equal((await run(6,next.state)).notify,true);
+  for(const days of [31,null,-2])assert.equal((await run(days,null)).notify,false);
+  for(const days of [30,14,7,3,1,0,-1])assert.equal((await run(days,null)).notify,true);
+});
 test("WhatsApp requires signed opt-in, skips duplicates, keeps member details out and handles STOP",async t=>{
   const env={DB:database(),WA_TOKEN:"test",WA_PHONE_ID:"123",WA_APP_SECRET:"test",WA_VERIFY_TOKEN:"test",WA_TEMPLATE:"notice",WA_LANGUAGE:"en",WA_GRAPH_VERSION:"v1.0",WA_NUMBER:"123456789",DIGEST_SECRET:"test"};
   const ask=user(env);
@@ -92,15 +108,18 @@ test("WhatsApp requires signed opt-in, skips duplicates, keeps member details ou
   assert.equal((await ask("me")).linked,false);
   await webhook(start,"test");
   assert.equal((await ask("me")).linked,true);
-  let sent=0;
+  let sent=0,attempts=0;
   t.mock.method(globalThis,"fetch",async(url,init)=>{
     if(url.includes("pib.gov.in"))return new Response("");
     assert.ok(!init.body.includes("Asha")&&!init.body.includes("pension"));
+    if(++attempts===1)return new Response("",{status:503});
     sent++;
     return Response.json({});
   });
   const run=()=>notifications.digest(new Request(origin,{method:"POST",headers:{authorization:"Bearer test"}}),env,notices);
+  assert.equal((await run()).status,502);
   await run();await run();
+  assert.equal(attempts,2);
   assert.equal(sent,1);
   await webhook("STOP","test");
   await webhook(start,"test");
