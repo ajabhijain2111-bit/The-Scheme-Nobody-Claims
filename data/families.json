@@ -1,0 +1,4 @@
+[
+  {"senior":true,"uncovered":true,"lowIncome":true,"rural":true,"noPermanentHome":true,"student":false,"widowed":false,"bankIssue":true,"landIssue":true},
+  {"senior":false,"student":true,"lowIncome":false,"rural":false,"widowed":false,"priority":false,"incomeValid":true,"identityIssue":false,"bankIssue":false,"rosterIssue":false}
+]

@@ -1,5 +1,4 @@
 import { defineAgent } from "eve";
+import { familyModel } from "../lib/providers.ts";
 
-export default defineAgent({
-  model: "openai/gpt-5.6-terra",
-});
+export default defineAgent({ model: familyModel() });
