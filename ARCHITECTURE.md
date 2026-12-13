@@ -8,7 +8,7 @@ React state. Reset clears the current view. Saved PDFs remain on the device.
 | --- | --- |
 | Screening | Both the dashboard and the Eve screen_family tool call lib/screen.ts. Catalogue order breaks ties. Unknown answers stay unresolved. |
 | Conversation | Eve instructions separate fictional screening from public resource lookup. find_schemes and check_ujjwala support the separate public guide. |
-| Extraction | The Next.js extract route starts a short Eve session and requests a Zod-validated set of flags. The user reviews it before applying. Session clear is best effort. |
+| Extraction | The Next.js route masks descriptions and requests JSON from Gemini or Groq. Setting EVE_BASE_URL selects a short Eve session instead. Both paths validate flags with Zod before user review. Session clear is best effort. |
 | Images | The document route decodes and re-encodes synthetic files in memory. The AI SDK sends them directly to Gemini. Only validated fields can update the local comparison. |
 | Planning | lib/plan.ts builds shared prerequisites. Only tasks reachable from satisfied prerequisites can finish. Changes to the task graph reset completion. |
 | Export | A lazy-loaded pdf-lib module places a browser-rendered PNG on A4. A bundled Noto Sans Devanagari font supports offline Hindi shaping. |
@@ -42,9 +42,9 @@ Never expose an unauthenticated agent or a key-backed demo publicly.
 
 After deployment, check the protected Eve endpoint with Client.health(),
 test a fictional description through the dashboard and confirm that only
-reviewed fields change. Disable EVE_BASE_URL to restore guided-only input.
-Remove GOOGLE_GENERATIVE_AI_API_KEY from the dashboard to disable image
-processing separately. No live deployment has been verified.
+reviewed fields change. Clear EVE_BASE_URL and both dashboard provider
+keys to restore guided-only input. Removing GOOGLE_GENERATIVE_AI_API_KEY
+also disables image processing. No live deployment has been verified.
 
 ## Limits and future work
 

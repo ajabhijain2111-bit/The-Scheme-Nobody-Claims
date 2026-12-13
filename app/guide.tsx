@@ -48,7 +48,7 @@ export function Guide({family,update,questions,hi,language}:{hi:boolean,language
       <input autoComplete="off" spellCheck={false} aria-label={hi?"जवाब":"Family answer"} disabled={busy} required maxLength={500}
         placeholder={hi?"हाँ, नहीं या परिवार की जानकारी":"Haan, nahi, or describe a fictional family"} value={text} onChange={e=>edit(e.target.value)}/>
       <button className="primary" disabled={busy||!text.trim()}>{busy?"…":hi?"भेजें":"Send"}</button></form>
-      <div>{hi?"बटन ऑफलाइन चलते हैं। विवरण AI को भेजा जा सकता है। असली जानकारी न दें।":"Buttons work offline. Descriptions may go to Eve and AI providers. Use fictional details only. No names or numbers."}</div>
+      <div>{hi?"बटन ऑफलाइन चलते हैं। विवरण Gemini या Groq को भेजा जा सकता है। केवल काल्पनिक जानकारी दें।":"Buttons work offline. Descriptions may go to Gemini or Groq. Use fictional details only. No names or identifiers."}</div>
       {error&&<p role="alert">{hi?"जानकारी पढ़ नहीं पाए। फिर भेजें या ऊपर बटन चुनें।":"Couldn’t extract facts. Send again or use the buttons above."}</p>}
     </>:<p>{hi?"जवाब नीचे जाँचें।":"Review your answers below."}</p>}
     </div></article>

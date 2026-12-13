@@ -33,7 +33,10 @@ flowchart LR
   UI[Next.js dashboard] --> Rules[TypeScript rules and fictional JSON]
   Rules --> Plan[Document checks and roadmap]
   Plan --> PDF[Local A4 export]
-  UI -->|Optional descriptions| Eve[Eve session]
+  UI -->|Optional descriptions| Text[Text API]
+  Text --> Gemini
+  Text -->|Text fallback| Groq
+  Text -->|If EVE_BASE_URL is set| Eve[Eve session]
   Eve --> Gemini
   Eve -->|Text fallback| Groq
   UI -->|Optional synthetic image| Vision[Sharp and Gemini]
@@ -124,6 +127,24 @@ select Savitri’s family or enter synthetic answers. Change the income
 answer to No to see both income-dependent matches drop. Reset clears the answers. Both languages use the same local rules. Use `npm run build` for
 a production build. Eve stays available separately via `npm run dev`.
 
+## Dashboard API setup
+
+Create `.env.local` beside package.json using `.env.example` as a template.
+Enter server keys there and restart `npm run dashboard`. Keep this file
+private. Leave EVE_BASE_URL empty for direct provider calls.
+
+| Dashboard setting | Family descriptions | Synthetic document uploads |
+| --- | --- | --- |
+| GOOGLE_GENERATIVE_AI_API_KEY | Gemini | Gemini |
+| GROQ_API_KEY | Groq | Manual entry only |
+| Both keys | Gemini with Groq fallback on transient errors | Gemini only |
+| Neither key | Guided buttons | Manual entry only |
+
+For a quick check, start a new family and send “I am widowed and have
+no official death certificate.” Review the two proposed answers before
+confirming. To check uploads, select an identity card image containing
+only a fictional name, send it and review the name before applying it.
+
 ## Eve providers
 
 Set GOOGLE_GENERATIVE_AI_API_KEY and/or GROQ_API_KEY in the shell running
@@ -139,12 +160,13 @@ Without keys, use `npm run dashboard` or `npm run demo`.
 ## Guided conversation
 
 The dashboard asks one question at a time in English or Hindi. Short replies
-like haan, nahi and pata nahi work locally. Longer descriptions use Eve.
-Start the keyed agent with `npm run dev`. In the dashboard server environment
+like haan, nahi and pata nahi work locally. Longer descriptions use the
+dashboard keys by default. To route them through Eve instead, start
+the keyed agent with `npm run dev`. In the dashboard server environment
 set EVE_BASE_URL to the local Eve HTTP origin printed at startup, then run
 `npm run dashboard`. Only use a trusted private Eve endpoint. The local demo
-route limits extractions to ten per minute per process. Each description
-starts a separate session and requests structured flags. Review them before
+route limits extractions to ten per minute per process. In Eve mode each
+description starts a separate session. Review suggested facts before
 applying. Reset clears browser state. Providers may retain submitted text.
 Only use fictional data. Use the header language switch for the entire checklist, including print.
 
