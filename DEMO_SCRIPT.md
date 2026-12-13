@@ -13,7 +13,9 @@ teacher call checked. Each run replaces those two sample files.
 "Savitri has already spent time and money travelling to an office. Her
 family needs to know which steps can start today."
 
-Load Savitri's family. Show the scholarship, senior pension and widow
+Tap **I’m a widow**. Show how the chat suggests checking death
+registration before asking about income. Reset, then load Savitri's
+family. Show the scholarship, senior pension and widow
 pension. Health coverage is another lead. Housing needs more information.
 Point to one condition that explains a match.
 

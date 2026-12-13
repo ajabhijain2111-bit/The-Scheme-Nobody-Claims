@@ -1,5 +1,26 @@
 # Verification report
 
+## Submission check, 13 December 2026
+
+The release candidate was extracted to a new folder on Windows with
+Node.js 24.14.1. No API credentials or separate Sites checkout were used.
+Earlier checks below describe previous builds and provider tests.
+
+| Check | Outcome |
+| --- | --- |
+| npm ci and npm run demo | Installed from the lockfile and screened Savitri’s sample |
+| npm test | 43 passed, 0 failed |
+| npm run verify:agent | Eve ready, three tools and six skills found, session created and clear accepted |
+| npm run build:agent and npm run build | Both production builds passed |
+| npm run test:e2e | Edge completed chat, manual screening and eight A4 downloads |
+| npm run build:testing and node scripts/journey.mjs --testing | Public export passed the guest flow and eight A4 downloads |
+| npm run test:family | Simulated owner and viewer accounts passed invitation, reminders, checklist and revocation checks |
+
+The family test uses temporary SQLite storage. Node printed experimental
+warnings for SQLite and type stripping. The test did not sign in to a
+real account. WhatsApp tests use simulated responses and no daily job
+is active. No government eligibility or application status was verified.
+
 ## Local Eve conversation, 13 December 2026
 
 The first live checks exposed an unnecessary shell dependency and confusion

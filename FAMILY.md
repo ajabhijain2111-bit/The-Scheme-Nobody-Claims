@@ -80,6 +80,9 @@ project ID and D1 binding DB, without a static manifest field. Refresh
 to the checkout root. Preserve migrations. Run `node build.mjs` there
 with Node 24. Use the Sites deployment workflow to package the Worker.
 Never expose the Worker independently of Sites' identity boundary.
-Run `node scripts/family-journey.mjs ../haqmitra-friends` from the app
-to exercise the built Worker with simulated identities and SQLite.
+To verify the family flow from the submission folder, run
+`npm run build:testing` followed by `npm run test:family`. The second
+command builds a local Worker with simulated identities and in-memory
+SQLite. It uses an installed Edge browser or Chrome with BROWSER_CHANNEL
+set to chrome. It requires no hosting credentials or separate checkout.
 Local app links open the hosted account area. Local answers stay local.

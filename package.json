@@ -12,6 +12,7 @@
     "dashboard": "next dev",
     "build": "next build --webpack",
     "build:testing": "node scripts/build-testing.mjs",
+    "test:family": "node hosting/build.mjs --local && node scripts/family-journey.mjs .test-site/worker",
     "build:agent": "eve build",
     "verify:agent": "node scripts/verify-agent.mjs",
     "test:e2e": "node scripts/journey.mjs"

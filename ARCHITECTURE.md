@@ -21,6 +21,16 @@ privacy and multilingual communication. They keep optional instructions
 out of routine turns. The TypeScript evaluator remains authoritative for
 the fictional conditions. The flat Markdown skills need no support files.
 
+## Public testing site
+
+The public Site serves a separate browser build. Chat uses local phrase
+matching and tap choices. No provider-backed text or image routes are
+published. Optional ChatGPT sign-in opens a Worker backed by D1. The
+owner chooses which profiles to save. A single-use invitation grants a
+relative read-only access. Dates come from the user, and the news feed
+does not change the fictional rules. WhatsApp delivery is inactive.
+See [family access and alerts](FAMILY.md) for storage and test details.
+
 ## Deployment preparation
 
 For a dashboard preview, import this repository into a Vercel Next.js
@@ -43,8 +53,9 @@ Never expose an unauthenticated agent or a key-backed demo publicly.
 After deployment, check the protected Eve endpoint with Client.health(),
 test a fictional description through the dashboard and confirm that only
 reviewed fields change. Clear EVE_BASE_URL and both dashboard provider
-keys to restore guided-only input. Removing GOOGLE_GENERATIVE_AI_API_KEY
-also disables image processing. No live deployment has been verified.
+keys to use local phrase matching and guided buttons. Removing
+GOOGLE_GENERATIVE_AI_API_KEY also disables image processing. The separate
+public Site is live. A hosted Eve server has not been verified.
 
 ## Limits and future work
 
