@@ -3,6 +3,10 @@
 type Match = ReturnType<typeof screen>["shortlist"][number];
 export type Step = {id:string; label:string; needs:string[]};
 
+export function waitingFor(step:Step,ids:string[],done:Set<string>){
+  return step.needs.filter(dep=>!done.has(dep)).map(dep=>ids.indexOf(dep)+1);
+}
+
 export function resolveSteps(steps:Step[], selected:Set<string>){
   // Only unlock from reachable roots. Missing links and cycles stay blocked.
   const done=new Set<string>();

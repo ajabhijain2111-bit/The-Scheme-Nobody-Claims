@@ -36,8 +36,19 @@ try {
   const at=selector=>page.locator(selector);
   const reset=()=>at("main > header:first-child button:last-child").click();
   await page.goto(origin,{waitUntil:"networkidle"});
-  for(const [i,count] of [4,2,0].entries()){
-    await at(".samples button").nth(i).click();
+  // Keep only the final layout pass of the rasterised PDF.
+  await page.evaluate(()=>{
+    const proto=CanvasRenderingContext2D.prototype;
+    const original=proto.fillText;
+    proto.fillText=function(value,...args){
+      if(value.startsWith("HaqMitra AI"))window.checklistLines=[];
+      window.checklistLines?.push(value);
+      return original.call(this,value,...args);
+    };
+  });
+  for(const [i,count] of [4,2,0,5].entries()){
+    await at(".samples button").nth(count===5?0:i).click();
+    if(count===5)await page.getByLabel("Does the family lack a permanent home?").selectOption("true");
     await page.getByText("Potential matches ("+count+")",{exact:true}).waitFor();
     assert.equal(await at(".paths section").count(),count);
     if(i===0){
@@ -61,6 +72,10 @@ try {
       const {width,height}=pdf.getPage(0).getSize();
       assert.equal(Math.round(width),595);
       assert.equal(Math.round(height),842);
+      const lines=await page.evaluate(()=>window.checklistLines);
+      assert.equal(lines.filter(line=>/^\d+\. /.test(line)).length,await at(".paths input").count());
+      if(i===0)assert.ok(lines.join(" ").includes(lang==="en"?"(After step 2)":"(पहले चरण 2)"));
+      assert.ok(lines.join(" ").includes(lang==="en"?"Source —":"स्रोत —"));
       console.log("Sample",i+1,lang,"A4 download verified");
       await at(".lang").click();
     }

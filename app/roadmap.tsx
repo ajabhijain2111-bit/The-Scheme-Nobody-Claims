@@ -1,6 +1,6 @@
 import {translate} from "./translate";
 
-import {plan,readiness,resolveSteps} from "../lib/plan";
+import {plan,readiness,resolveSteps,waitingFor} from "../lib/plan";
 
 export function Roadmap({steps,applications,hi,selected,set}:ReturnType<typeof plan> & {
   hi:boolean,selected:Set<string>,set:(value:Set<string>)=>void
@@ -25,7 +25,7 @@ export function Roadmap({steps,applications,hi,selected,set}:ReturnType<typeof p
         <progress aria-label={t(a.scheme)} value={pct} max={100}/>
         {a.ids.map((id,index)=>{
           const step=rows.find(r=>r.id===id)!;
-          const wait=step.needs.filter(dep=>!done.has(dep)).map(dep=>a.ids.indexOf(dep)+1);
+          const wait=waitingFor(step,a.ids,done);
           return <label key={id}>
             <input type="checkbox" checked={step.done} disabled={step.blocked} onChange={()=>toggle(id)}/>
             <span>{index+1}. {t(step.label)}

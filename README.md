@@ -19,7 +19,9 @@ npm run dashboard
 Open http://localhost:3000 and select Savitri's family. Try changing the
 income answer, checking off a school task and switching to Hindi. Choose
 **Download PDF** for a single A4 page or **Print** for the browser print
-dialog. Export runs locally and includes no entered names or birth dates.
+dialog. Each application has its own numbered steps. For example, “After
+step 2” refers to step 2 in that same application. Export runs locally
+and includes no entered names or birth dates.
 The PDF uses an image to preserve Indic shaping, so its text cannot be
 selected. The HTML checklist remains available to screen readers.
 
@@ -69,7 +71,8 @@ starts a temporary local production server and runs Playwright Core with
 an installed Microsoft Edge browser. For an installed Google Chrome browser,
 set BROWSER_CHANNEL to chrome. No additional browser is installed by npm.
 
-The test checks three households, English and Hindi PDF downloads, a
+The test checks three households plus a variant matching all five schemes,
+eight English and Hindi PDF downloads, numbered tasks, prerequisites, a
 correction that removes two matches, reset and a Hinglish quick reply.
 It fails on browser errors, third-party requests or dashboard API calls.
 It deliberately exercises the offline flow. Live AI requires separate tests.

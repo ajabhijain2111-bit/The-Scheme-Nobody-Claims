@@ -1,7 +1,7 @@
-﻿import {PDFDocument} from "pdf-lib";
+import {PDFDocument} from "pdf-lib";
 import {screen,type Family} from "../lib/screen";
 import {documents,indiaToday,type Papers} from "../lib/documents";
-import {plan,readiness} from "../lib/plan";
+import {plan,readiness,waitingFor} from "../lib/plan";
 import {translate} from "./translate";
 
 export async function saveChecklist(f:Family,papers:Papers,done:Set<string>,hi:boolean){
@@ -17,7 +17,7 @@ export async function saveChecklist(f:Family,papers:Papers,done:Set<string>,hi:b
   const c=canvas.getContext("2d")!;
   const green="#075e54", ink="#173932",amber="#984600";
   const font='Arial, "Noto Sans Devanagari", sans-serif';
-  function draw(size:number){
+  function draw(size:number,split:number){
     c.fillStyle="white";c.fillRect(0,0,1488,2105);
     let x=62,y=72,width=1360;
     function text(value:string,color=ink,px=size,bold=false){
@@ -40,21 +40,30 @@ export async function saveChecklist(f:Family,papers:Papers,done:Set<string>,hi:b
     c.fillStyle="#cdded9";c.fillRect(62,188,1360,3);
     width=648;y=248;
     heading(hi?"आवेदन और ज़रूरी कागज़":"Applications and documents");
-    for(const m of model.applications){
+    let left=0;
+    function secondColumn(){
+      left=y;
+      x=780;y=248;
+    }
+    for(const [index,m] of model.applications.entries()){
+      if(index===split)secondColumn();
       const person=m.rules.includes("student")?["Student","छात्रा"]:m.rules.includes("senior")?["Senior","बुज़ुर्ग"]:m.rules.includes("widowed")?["Widow","विधवा"]:["Household","परिवार"];
       heading(t(m.scheme)+"   "+readiness(m.ids,done)+"%");
       text(person[hi?1:0]+"  /  "+t(m.desk),amber);
       text((hi?"साथ लें — ":"Carry — ")+t(m.carry));
-      for(const id of m.ids){
+      for(const [i,id] of m.ids.entries()){
         const step=model.steps.find(s=>s.id===id)!;
+        const wait=waitingFor(step,m.ids,done);
+        const hint=wait.length?(hi?" (पहले चरण ":wait.length===1?" (After step ":" (After steps ")+wait.join(", ")+")":"";
         c.strokeStyle=green;c.lineWidth=2;c.strokeRect(x,y-size*.7,size*.65,size*.65);
         if(done.has(id)){c.fillStyle=green;c.fillRect(x+4,y-size*.7+4,size*.65-8,size*.65-8)}
-        x+=size;width-=size;text(t(step.label));width+=size;x-=size;
+        x+=size;width-=size;
+        text((i+1)+". "+t(step.label)+hint);
+        width+=size;x-=size;
       }
     }
     if(!model.applications.length)text(hi?"अभी कोई योजना नहीं मिली। परिवार की जानकारी जाँचें।":"No current matches. Review the household answers.");
-    const left=y;
-    x=780;y=248;
+    if(split===model.applications.length)secondColumn();
     heading(hi?"यात्रा से पहले जाँचें":"Before travelling");
     text(hi?"पहले फ़ोन करें। क्या एक ही जगह कई काम हो सकते हैं? तारीख, मूल कागज़ और प्रतियाँ पूछें।":"Call first. Can visits be combined? Ask about dates, originals and copies.");
     for(const row of rows){
@@ -70,8 +79,17 @@ export async function saveChecklist(f:Family,papers:Papers,done:Set<string>,hi:b
     text(hi?"स्रोत — समस्या 37 के काल्पनिक नियम। अंतिम निर्णय अधिकृत अधिकारी लेते हैं।":"Source — Problem 37, fictional demonstration rules. Only authorised officials decide eligibility.",green,24,true);
     return true;
   }
-  let size=30;
-  while(!draw(size))if(--size<16)throw Error("Content overflow");
+  // Move whole applications above the travel notes before shrinking the text.
+  function fit(){
+    const count=model.applications.length;
+    for(let size=30;size>=16;size--){
+      for(let split=count;split>=Math.min(count,1);split--){
+        if(draw(size,split))return;
+      }
+    }
+    throw Error("Content overflow");
+  }
+  fit();
   const pdf=await PDFDocument.create();
   const page=pdf.addPage([595.28,841.89]);
   const image=await pdf.embedPng(canvas.toDataURL("image/png"));
