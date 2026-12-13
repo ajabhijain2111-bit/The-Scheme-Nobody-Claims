@@ -3,12 +3,19 @@
 Before starting, run the dashboard and open the landing page. Use the
 fictional sample only. No API keys are needed for this walkthrough.
 
+To prepare backup handouts, run `npm run build` and then
+`npm run test:e2e -- --save-samples` with Microsoft Edge installed.
+The browser saves English and Hindi copies in `demo-pdfs/` with the
+teacher call checked. Each run replaces those two sample files.
+
 ## 0:00 to 0:35 | A trip worth avoiding
 
 "Savitri has already spent time and money travelling to an office. Her
 family needs to know which steps can start today."
 
-Load Savitri's family. Show the scholarship, senior pension and widow
+Tap **I’m a widow**. Show how the chat suggests checking death
+registration before asking about income. Reset, then load Savitri's
+family. Show the scholarship, senior pension and widow
 pension. Health coverage is another lead. Housing needs more information.
 Point to one condition that explains a match.
 

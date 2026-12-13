@@ -2,7 +2,7 @@
 import {kind,limit,mime,paperPatch} from "../lib/extraction";
 import type {Papers} from "../lib/documents";
 
-export function Upload({hi,apply,labels}:{hi:boolean,apply:(p:Papers)=>void,labels:Record<string,string>}){
+export function Upload({hi,apply,labels}:{hi:boolean,apply:(p:Papers,type:typeof kind.options[number])=>void,labels:Record<string,string>}){
   const [type,choose]=useState<typeof kind.options[number]>("identity");
   const [file,select]=useState<File>();
   const [draft,review]=useState<Record<string,string>>();
@@ -30,7 +30,7 @@ export function Upload({hi,apply,labels}:{hi:boolean,apply:(p:Papers)=>void,labe
   }
   const names=hi?["पहचान पत्र","राशन कार्ड","आय प्रमाण पत्र"]:["Identity card","Ration card","Income certificate"];
   return <div className="upload">
-    <h3>{hi?"काल्पनिक चित्र पढ़ें":"Read a synthetic image"}</h3>
+    <h3>{hi?"कागज़ चुनें, फिर उसकी फ़ोटो भेजें":"Choose a document type, then a photo"}</h3>
     <p>{hi?"असली कागज़ न भेजें। केवल नाम या तारीख वाला हिस्सा चुनें। सभी नंबर छिपाएँ। चित्र Google Gemini को भेजा जाएगा।":"Never upload real documents. Crop to fictional names or dates and cover all identifiers. The image will be sent to Google Gemini."}</p>
     <label>{hi?"दस्तावेज़":"Document"}
       <select disabled={busy} value={type} onChange={e=>{reset();choose(kind.parse(e.target.value))}}>
@@ -49,10 +49,10 @@ export function Upload({hi,apply,labels}:{hi:boolean,apply:(p:Papers)=>void,labe
     {draft?<div aria-live="polite">
       <b>{hi?"मिली जानकारी जाँचें। केवल ये फ़ील्ड बदलेंगे।":"Check the extracted values. Only these fields will change."}</b>
       {Object.entries(draft).map(([k,v])=><p key={k}>{labels[k]} · {v}</p>)}
-      <nav><button onClick={()=>{apply(draft);reset()}}>{hi?"लागू करें":"Apply fields"}</button>
+      <nav><button onClick={()=>{apply(draft,type);reset()}}>{hi?"लागू करें":"Apply fields"}</button>
       <button onClick={reset}>{hi?"हटाएँ":"Discard"}</button></nav>
     </div>:<button disabled={busy||!file} onClick={scan}>{busy?(hi?"पढ़ रहे हैं…":"Reading…"):(hi?"काल्पनिक चित्र भेजें":"Send synthetic image")}</button>}
-    {!!error&&<p role="alert">{error===503?(hi?"Gemini उपलब्ध नहीं है। नीचे हाथ से भरें।":"Gemini is unavailable. Enter fields manually below."):
+    {!!error&&<p role="alert">{error===503?(hi?"फ़ोटो अभी नहीं पढ़ सकते। कागज़ हाथ से चुनें।":"Scanning is unavailable. Select your papers manually."):
       error===400?(hi?"सही आकार का PNG या JPEG चुनें।":"Choose a valid PNG or JPEG within the size limit."):
       (hi?"चित्र नहीं पढ़ पाए। फिर कोशिश करें या नीचे भरें।":"Could not read this image. Retry or enter fields below.")}</p>}
   </div>

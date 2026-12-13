@@ -4,7 +4,7 @@ import {translate} from "./translate";
 import {documents,indiaToday,type Papers} from "../lib/documents";
 import type {Family} from "../lib/screen";
 
-const Upload=lazy(()=>import("./upload").then(m=>({default:m.Upload})));
+const Upload=process.env.NEXT_PUBLIC_TEST_DEMO==="1"?null:lazy(()=>import("./upload").then(m=>({default:m.Upload})));
 const fields = [
   ["identity","Identity card name"],["ration","Ration card name"],
   ["birth","Identity birth date"],["otherBirth","Second record birth date"],
@@ -30,7 +30,7 @@ export function DocumentReport({family,sample,hi,papers,set}:{papers:Papers,set:
       <summary>{hi?"काल्पनिक कागज़ मिलाएँ":"Compare fictional records"}</summary>
       <p>{hi?"काल्पनिक जानकारी ही दें। ये विवरण इसी टैब में रहते हैं। अनजान तारीख खाली छोड़ें।":"Use made-up details only. These fields stay in this tab. Leave unknown dates blank."}
       {sample && (hi?" जारी होने की तारीख उदाहरण है।":" The sample issue day is illustrative.")}</p>
-      {opened&&<Suspense fallback={<p role="status">{hi?"लोड हो रहा है…":"Loading…"}</p>}>
+      {Upload&&opened&&<Suspense fallback={<p role="status">{hi?"लोड हो रहा है…":"Loading…"}</p>}>
       <Upload hi={hi} labels={Object.fromEntries(fields.map(([k,v])=>[k,t(v)]))} apply={patch=>set({...papers,...patch})}/>
       </Suspense>}
       <div className="fields">

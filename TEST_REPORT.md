@@ -1,5 +1,37 @@
 # Verification report
 
+## Submission check, 13 December 2026
+
+The release candidate was extracted to a new folder on Windows with
+Node.js 24.14.1. No API credentials or separate Sites checkout were used.
+Earlier checks below describe previous builds and provider tests.
+
+| Check | Outcome |
+| --- | --- |
+| npm ci and npm run demo | Installed from the lockfile and screened Savitri’s sample |
+| npm test | 43 passed, 0 failed |
+| npm run verify:agent | Eve ready, three tools and six skills found, session created and clear accepted |
+| npm run build:agent and npm run build | Both production builds passed |
+| npm run test:e2e | Edge completed chat, manual screening and eight A4 downloads |
+| npm run build:testing and node scripts/journey.mjs --testing | Public export passed the guest flow and eight A4 downloads |
+| npm run test:family | Simulated owner and viewer accounts passed invitation, reminders, checklist and revocation checks |
+
+The family test uses temporary SQLite storage. Node printed experimental
+warnings for SQLite and type stripping. The test did not sign in to a
+real account. WhatsApp tests use simulated responses and no daily job
+is active. No government eligibility or application status was verified.
+
+## Local Eve conversation, 13 December 2026
+
+The first live checks exposed an unnecessary shell dependency and confusion
+between income level and certificate acceptance. Optional default tools are
+now disabled. The revised agent passed a two-turn live check against the
+actual screen_family call inputs and results. It found the scholarship and
+widow pension, then excluded both after an income correction. Both calls
+preserved the missing death certificate and omitted certificate validity.
+Run `node --env-file=.env.local scripts/verify-agent.mjs --live` to
+repeat with provider quota. Generated language and tool use can vary.
+
 ## Dashboard APIs, 13 December 2026
 
 All 33 automated tests and the production build passed. Direct calls to
@@ -28,6 +60,20 @@ Run `npm run build` followed by
 This uses Gemini quota for synthetic text and a generated certificate.
 The browser test disables Eve and Groq to isolate Gemini. The default
 `npm run test:e2e` remains offline.
+
+## Browser fallback, 13 December 2026
+
+Headless Edge completed the eight offline downloads, then submitted
+a fictional description through the production dashboard. The test
+server recorded a simulated Gemini 429 followed by a live Groq 200.
+Both household answers stayed unset until confirmation. The response
+included no-store and the browser made no direct provider requests.
+
+After building, run
+`node --env-file=.env.local scripts/journey.mjs --live-fallback`.
+This uses Groq quota. The child server replaces the Gemini key with a
+placeholder and simulates the rate limit locally. This mode tests text
+only. Use the separate Gemini check above for document uploads.
 
 ## Earlier offline checks
 

@@ -12,8 +12,15 @@ const port=socket.address().port;
 socket.close();
 await once(socket,"close");
 const env={...process.env};
-for(const key of ["GROQ_API_KEY","GOOGLE_GENERATIVE_AI_API_KEY","EVE_BASE_URL"])delete env[key];
-const child=spawn(process.execPath,["node_modules/eve/bin/eve.js","dev","--no-ui","--host","127.0.0.1","--port",String(port)],{env,windowsHide:true,stdio:["ignore","ignore","inherit"]});
+const live=process.argv.includes("--live");
+delete env.EVE_BASE_URL;
+if(!live){
+  env.GROQ_API_KEY="";
+  env.GOOGLE_GENERATIVE_AI_API_KEY="";
+}else if(!env.GROQ_API_KEY&&!env.GOOGLE_GENERATIVE_AI_API_KEY){
+  throw Error("Live Eve verification requires a provider key");
+}
+const child=spawn(process.execPath,["node_modules/eve/bin/eve.js","dev","--no-ui","--host","127.0.0.1","--port",String(port)],{env,windowsHide:true,stdio:"ignore"});
 const client=new Client({baseUrl:"http://127.0.0.1:"+port});
 try{
   for(let i=0;i<60;i++){
@@ -36,6 +43,45 @@ try{
   const {session}=await client.sessions.create({signal:AbortSignal.timeout(5000)});
   await session.clear({signal:AbortSignal.timeout(5000)});
   console.log("Empty session created and clear accepted");
+  if(live){
+    const signal=AbortSignal.timeout(150000);
+    async function verifiedReply(delivery,lowIncome){
+      const result=await delivery.result({signal});
+      assert.equal(result.status,"completed");
+      let call,report;
+      for await(const event of delivery.stream({signal})){
+        if(event.type==="call.requested"&&event.data.capability.name==="screen_family"){
+          call=event.data;
+          report=undefined;
+        }
+        if(event.type==="call.settled"&&event.data.callId===call?.callId)report=event.data.output;
+      }
+      assert.deepEqual(call?.input,{widowed:true,student:true,deathProof:false,lowIncome});
+      const expected=["Girls scholarship","Widow pension"];
+      assert.deepEqual(report.shortlist.map(m=>m.scheme),lowIncome?expected:[]);
+      if(!lowIncome)assert.ok(expected.every(s=>report.excluded.some(m=>m.scheme===s)));
+      console.log("Verified screen_family shortlist",report.shortlist.length);
+      console.log(result.reply);
+      return result;
+    }
+    const chat=await client.sessions.create({signal,message:
+      "Fictional demo in English. I am widowed and my daughter is in class 9. Family income is within the demo limit. I have no death certificate. Use screen_family. Which schemes and what should I do first?"});
+    try{
+      const first=await verifiedReply(chat.delivery,true);
+      assert.match(first.reply,/scholarship/i);
+      assert.match(first.reply,/widow/i);
+      assert.match(first.reply,/regist/i);
+      const followup=await chat.session.send("Correction for this fictional family. Income exceeds the demo limit. Recheck both schemes and explain what changed.",{signal});
+      const second=await verifiedReply(followup,false);
+      assert.match(second.reply,/income/i);
+      assert.match(second.reply,/no longer|not eligible|do not|does not|above|exceed|over the|ineligible|disqualif/i);
+    }finally{
+      await chat.session.clear({signal:AbortSignal.timeout(5000)});
+    }
+  }
+}catch(error){
+  console.error("Eve verification failed",error.name,error.code??"",error instanceof assert.AssertionError?error.message:"");
+  process.exitCode=1;
 }finally{
   child.kill();
 }

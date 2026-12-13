@@ -9,8 +9,10 @@ import {plan} from "../lib/plan";
 import type {Papers} from "../lib/documents";
 import {DocumentReport,samplePapers} from "./documents";
 import {Guide} from "./guide";
-import {useState} from "react";
-import {HeartHandshake, Printer, RotateCcw, ArrowRight, ClipboardCheck, Users} from "lucide-react";
+import {Chat} from "./chat";
+import {lazy,Suspense,useEffect,useState} from "react";
+const FamilySpace=lazy(()=>import("./family").then(m=>({default:m.FamilySpace})));
+import {HeartHandshake, Printer, RotateCcw, ClipboardCheck, Users} from "lucide-react";
 import {screen, type Family} from "../lib/screen";
 import data from "../data/fictional.json";
 import sample from "../data/savitri.json";
@@ -27,10 +29,19 @@ const questions: Record<keyof Family,string> = {
 };
 
 export default function Home(){
+  const [account,showAccount]=useState(false);
+  useEffect(()=>{
+    if(process.env.NEXT_PUBLIC_FAMILY_SPACE==="1"&&new URLSearchParams(location.search).has("family"))showAccount(true);
+  },[]);
+  function navigate(value:boolean){
+    showAccount(value);window.scrollTo(0,0);
+    history.replaceState(null,"",value?"/?family=1":"/");
+  }
   const [hi,language]=useState(false);
   const t=translate(hi);
   const [family,changeFamily]=useState<Family|null>(null);
   const [example,selectExample]=useState(false);
+  const [chatId,restart]=useState(0);
   const report=screen(family??{});
   const matches=[...report.shortlist,...report.other];
   const model=plan(family??{},matches);
@@ -39,7 +50,8 @@ export default function Home(){
   const [exporting,setExporting]=useState(false);
   const [error,setError]=useState(false);
   function setFamily(next:Family|null){
-    if(!next){setPapers({});setError(false)}
+    if(!next){setPapers({});setError(false);restart(i=>i+1)}
+    if(!next||!family)window.scrollTo(0,0);
     const r=screen(next??{});
     if(!next||JSON.stringify(plan(next,[...r.shortlist,...r.other]).steps)!==JSON.stringify(model.steps))
       setSelected(new Set());
@@ -55,13 +67,18 @@ export default function Home(){
   }
   return <main lang={hi?"hi":"en"}>
     <header><strong><HeartHandshake/> HaqMitra AI</strong><button className="lang" onClick={()=>language(!hi)}><Languages size={18}/>{hi?"English":"हिन्दी"}</button>
-    {family && <button onClick={()=>setFamily(null)}><RotateCcw size={16}/>{hi?"फिर शुरू करें":"Reset"}</button>}</header>
+    {!account&&(process.env.NEXT_PUBLIC_FAMILY_SPACE==="1"?
+      <button className="familyButton" onClick={()=>navigate(true)}><Users size={18}/>{hi?"मेरा परिवार":"My family · Sign in"}</button>:
+      <a className="familyButton" href="https://haqmitra-family-demo.intentcrystal64.chatgpt.site/?family=1">{hi?"मेरा परिवार":"My family · Sign in"}</a>)}
+    <button onClick={()=>{navigate(false);setFamily(null)}}><RotateCcw size={16}/>{hi?"फिर शुरू करें":"Reset"}</button></header>
+    {account&&<Suspense fallback={<p>…</p>}><FamilySpace hi={hi} current={family} close={()=>navigate(false)}
+      open={f=>{setFamily(null);selectExample(false);setFamily(f);navigate(false)}}/></Suspense>}
+    <div hidden={account} className="workspace">
     {!family ? <section className="landing">
       <div className="hero">
         <small>{hi?"परिवार सहायता गाइड · काल्पनिक उदाहरण":"FAMILY BENEFITS GUIDE · FICTIONAL DEMO"}</small>
-        <h1>{hi?"अपने परिवार के लिए सही योजना खोजें।":"Discover the benefits your family deserves."}</h1>
-        <p>{hi?"पाँच योजनाएँ जाँचें, अधूरे कागज़ पहचानें और यात्रा की तैयारी करें।":"Explore five schemes, catch missing paperwork and plan your visit before you leave home."}</p>
-        <nav><button className="primary" onClick={()=>{selectExample(false);setFamily({})}}>{hi?"पात्रता जाँचें":"Check my eligibility"}<ArrowRight size={18}/></button></nav>
+        <Chat key={chatId} hi={hi} questions={questions} open={(f,p)=>{selectExample(false);setPapers(p);setFamily(f)}}/>
+        <nav><button className="guided" onClick={()=>{selectExample(false);setFamily({})}}>{hi?"एक बार में एक सवाल पूछें":"Ask me one question at a time"}</button></nav>
       </div>
       <div className="samples">
         <h2>{hi?"एक उदाहरण चुनें":"Try a sample family"}</h2>
@@ -70,7 +87,7 @@ export default function Home(){
           [Sprout,"Hari’s family","हरि का परिवार","Older farm worker with limited records","बुज़ुर्ग खेत मज़दूर, कम कागज़"],
           [GraduationCap,"Neha’s family","नेहा का परिवार","Single parent, two pupils, higher income","एकल अभिभावक, दो स्कूली बच्चे, अधिक आय"]
         ] as const).map(([Icon,en,name,info,desc],i)=><button key={i} onClick={()=>{selectExample(i===0);setPapers(i===0?samplePapers():{});setFamily(i===0?sample:examples[i-1])}}>
-          <Icon/><span><b>{hi?name:en}</b>{hi?desc:info}</span><ArrowRight size={18}/>
+          <Icon/><span><b>{hi?name:en}</b>{hi?desc:info}</span>
         </button>)}
       </div>
     </section> : <>
@@ -113,6 +130,6 @@ export default function Home(){
           {m.failed.length?(hi?"अधूरी शर्तें — ":"Unmet criteria — ")+m.failed.map(t).join(", "):m.unknown.map(t).join(" ")}
         </article>)}
       </div></div></>}
-    <footer>{hi?"काल्पनिक उदाहरण · समस्या 37 · केवल काल्पनिक उत्तर दें। अंतिम निर्णय अधिकृत अधिकारी लेते हैं।":"Demo · Problem 37 · Fictional rules only. Use synthetic answers. Guided buttons run locally. Only authorised officials decide eligibility."}</footer>
+    </div>
   </main>
 }
