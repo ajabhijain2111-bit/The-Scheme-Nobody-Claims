@@ -29,6 +29,20 @@ This uses Gemini quota for synthetic text and a generated certificate.
 The browser test disables Eve and Groq to isolate Gemini. The default
 `npm run test:e2e` remains offline.
 
+## Browser fallback, 13 December 2026
+
+Headless Edge completed the eight offline downloads, then submitted
+a fictional description through the production dashboard. The test
+server recorded a simulated Gemini 429 followed by a live Groq 200.
+Both household answers stayed unset until confirmation. The response
+included no-store and the browser made no direct provider requests.
+
+After building, run
+`node --env-file=.env.local scripts/journey.mjs --live-fallback`.
+This uses Groq quota. The child server replaces the Gemini key with a
+placeholder and simulates the rate limit locally. This mode tests text
+only. Use the separate Gemini check above for document uploads.
+
 ## Earlier offline checks
 
 Local Windows run on 12 December 2026, Node.js 24.14.1. Verified a fresh

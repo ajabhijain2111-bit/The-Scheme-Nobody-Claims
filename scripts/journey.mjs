@@ -8,6 +8,9 @@ import {chromium} from "playwright-core";
 import {PDFDocument} from "pdf-lib";
 
 const live=process.argv.includes("--live");
+const fallback=process.argv.includes("--live-fallback");
+if(live&&fallback)throw Error("Choose one live browser mode");
+if(fallback&&!process.env.GROQ_API_KEY)throw Error("Live fallback requires Groq");
 if(live&&!process.env.GOOGLE_GENERATIVE_AI_API_KEY)throw Error("Live browser check requires Gemini");
 const socket=createServer();
 socket.listen(0,"127.0.0.1");
@@ -16,9 +19,15 @@ const port=socket.address().port;
 socket.close();
 await once(socket,"close");
 const origin="http://127.0.0.1:"+port;
-const server=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",String(port)],{
-  windowsHide:true,stdio:"inherit",env:{...process.env,EVE_BASE_URL:"",GOOGLE_GENERATIVE_AI_API_KEY:live?process.env.GOOGLE_GENERATIVE_AI_API_KEY:"",GROQ_API_KEY:""}
+const preload=fallback?["--import","./scripts/simulate-gemini-limit.mjs"]:[];
+const server=spawn(process.execPath,[...preload,"node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",String(port)],{
+  windowsHide:true,stdio:fallback?["ignore","inherit","inherit","ipc"]:"inherit",
+  env:{...process.env,EVE_BASE_URL:"",
+    GOOGLE_GENERATIVE_AI_API_KEY:fallback?"simulated-limit":live?process.env.GOOGLE_GENERATIVE_AI_API_KEY:"",
+    GROQ_API_KEY:fallback?process.env.GROQ_API_KEY:""}
 });
+const attempts=[];
+server.on("message",message=>{if(typeof message==="string")attempts.push(message)});
 let browser;
 try {
   for(let i=0;i<60;i++){
@@ -100,8 +109,7 @@ try {
   await reset();
   assert.deepEqual(errors,[]);
   console.log("Offline journey passed without console errors or AI requests");
-  if(live){
-    const {image}=await import("./sample-certificate.mjs");
+  if(live||fallback){
     async function submit(path,button){
       allowed=path;
       const [response]=await Promise.all([
@@ -122,21 +130,28 @@ try {
     await confirm.click();
     assert.equal(await widow.inputValue(),"true");
     assert.equal(await proof.inputValue(),"false");
-    await at("#papers summary").click();
-    await at(".upload select").selectOption("income");
-    await at(".upload input").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:image});
-    await submit("/api/document",page.getByRole("button",{name:"Send synthetic image"}));
-    const apply=page.getByRole("button",{name:"Apply fields"});
-    await apply.waitFor();
-    const issued=page.getByLabel("Income certificate issued");
-    const expires=page.getByLabel("Printed valid through");
-    assert.equal(await issued.inputValue(),"");
-    assert.equal(await expires.inputValue(),"");
-    await apply.click();
-    assert.equal(await issued.inputValue(),"2026-01-12");
-    assert.equal(await expires.inputValue(),"2027-01-11");
-    assert.deepEqual(errors,[]);
-    console.log("Live Gemini text and document review verified");
+    if(fallback){
+      assert.deepEqual(attempts,["Gemini 429 (simulated)","Groq 200"]);
+      assert.deepEqual(errors,[]);
+      console.log("Simulated Gemini 429 followed by live Groq text review verified");
+    }else{
+      const {image}=await import("./sample-certificate.mjs");
+      await at("#papers summary").click();
+      await at(".upload select").selectOption("income");
+      await at(".upload input").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:image});
+      await submit("/api/document",page.getByRole("button",{name:"Send synthetic image"}));
+      const apply=page.getByRole("button",{name:"Apply fields"});
+      await apply.waitFor();
+      const issued=page.getByLabel("Income certificate issued");
+      const expires=page.getByLabel("Printed valid through");
+      assert.equal(await issued.inputValue(),"");
+      assert.equal(await expires.inputValue(),"");
+      await apply.click();
+      assert.equal(await issued.inputValue(),"2026-01-12");
+      assert.equal(await expires.inputValue(),"2027-01-11");
+      assert.deepEqual(errors,[]);
+      console.log("Live Gemini text and document review verified");
+    }
   }
 }finally{
   await browser?.close();
