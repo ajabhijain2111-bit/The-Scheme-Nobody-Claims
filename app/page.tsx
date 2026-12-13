@@ -131,6 +131,5 @@ export default function Home(){
         </article>)}
       </div></div></>}
     </div>
-    <footer>{hi?"काल्पनिक उदाहरण · समस्या 37 · केवल काल्पनिक उत्तर दें। अंतिम निर्णय अधिकृत अधिकारी लेते हैं।":"Demo · Problem 37 · Fictional rules only. Use synthetic answers. Guided buttons run locally. Only authorised officials decide eligibility."}</footer>
   </main>
 }
