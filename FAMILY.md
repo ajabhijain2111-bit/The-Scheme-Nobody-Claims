@@ -52,7 +52,9 @@ pricing, privacy notices and appropriate approval before real use.
    the stored number. Removing family access also removes the subscription.
 4. After verifying consent and template delivery, schedule
    `node scripts/send-digest.mjs` daily, for example at 09:00 Asia/Kolkata,
-   on a trusted scheduler with only DIGEST_SECRET. The endpoint uses
+   on a trusted scheduler with DIGEST_SECRET and the explicit switch
+   `HAQMITRA_SEND_REMINDERS=true`. Without that switch the runner exits
+   without a network request. The endpoint uses
    the hosted token and returns counts only. It checks for newly seen
    matches, headlines and deadline windows starting 30, 14, 7, 3 and 1
    days before the date, on the date and one day after it. A missed
@@ -60,6 +62,13 @@ pricing, privacy notices and appropriate approval before real use.
    entries alone does not trigger a message. The message directs
    users to the private inbox. Acceptance does not confirm delivery.
    Monitor failures and rerun failed jobs. No schedule is active yet.
+
+The inactive template `hosting/daily-reminders.yml.example` is outside
+the GitHub Actions workflow directory. To use it later, put the runner
+and the template as `.github/workflows/daily-reminders.yml` on the default
+branch. Keep DIGEST_SECRET in Actions secrets and enable the repository
+variable HAQMITRA_SEND_REMINDERS only when ready. Leave the Meta credentials
+on the hosted Site. Use just one scheduler.
 
 ## Hosting and verification
 
