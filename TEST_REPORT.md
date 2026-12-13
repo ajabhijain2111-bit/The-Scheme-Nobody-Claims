@@ -1,5 +1,22 @@
 # Verification report
 
+## Dashboard APIs, 13 December 2026
+
+All 33 automated tests and the production build passed. Direct calls to
+the dashboard POST handlers with live provider keys returned HTTP 200.
+Gemini 3.1 Flash-Lite and Groq GPT-OSS 20B each returned exactly the two
+expected facts about widowhood and a missing death certificate. Gemini
+read both printed dates from a synthetic income certificate and returned
+null for name and birth date. A separate check simulated a 429 for 20B
+and verified the same two facts from the live Groq GPT-OSS 120B model.
+
+Run `node --env-file=.env.local scripts/verify-live.mjs` to repeat the
+primary text and image checks. This uses provider quota. The script
+requires both keys and an empty EVE_BASE_URL. It calls route handlers
+directly and does not exercise the browser or hosted Eve.
+
+## Earlier offline checks
+
 Local Windows run on 12 December 2026, Node.js 24.14.1. Verified a fresh
 extraction of the staged project with npm ci on the declared Node 24 runtime.
 The following checks require no provider keys.

@@ -1,5 +1,5 @@
-import {cleanImage,readImage} from "../../../lib/read-image";
-import {kind} from "../../../lib/extraction";
+import {cleanImage,readImage} from "../../../lib/read-image.ts";
+import {kind} from "../../../lib/extraction.ts";
 
 let start=0,count=0;
 export async function POST(req:Request){
