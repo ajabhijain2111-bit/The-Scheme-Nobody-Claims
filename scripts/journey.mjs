@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {once} from "node:events";
-import {readFile} from "node:fs/promises";
+import {mkdir,readFile} from "node:fs/promises";
 import {createServer} from "node:net";
 import {setTimeout as sleep} from "node:timers/promises";
 import {chromium} from "playwright-core";
 import {PDFDocument} from "pdf-lib";
 
 const live=process.argv.includes("--live");
+const samples=process.argv.includes("--save-samples");
 const fallback=process.argv.includes("--live-fallback");
 if(live&&fallback)throw Error("Choose one live browser mode");
 if(fallback&&!process.env.GROQ_API_KEY)throw Error("Live fallback requires Groq");
@@ -89,6 +90,11 @@ try {
       assert.equal(lines.filter(line=>/^\d+\. /.test(line)).length,await at(".paths input").count());
       if(i===0)assert.ok(lines.join(" ").includes(lang==="en"?"(After step 2)":"(पहले चरण 2)"));
       assert.ok(lines.join(" ").includes(lang==="en"?"Source —":"स्रोत —"));
+      if(samples&&i===0){
+        assert.ok(lines.join(" ").includes("33%"));
+        await mkdir("demo-pdfs",{recursive:true});
+        await download.saveAs("demo-pdfs/HaqMitra-"+lang+".pdf");
+      }
       console.log("Sample",i+1,lang,"A4 download verified");
       await at(".lang").click();
     }

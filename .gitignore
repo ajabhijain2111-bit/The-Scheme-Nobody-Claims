@@ -7,6 +7,7 @@ node_modules/
 .next/
 .output/
 uploads/
+demo-pdfs/
 *.tmp
 next-env.d.ts
 *.tsbuildinfo
