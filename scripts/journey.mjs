@@ -7,6 +7,8 @@ import {setTimeout as sleep} from "node:timers/promises";
 import {chromium} from "playwright-core";
 import {PDFDocument} from "pdf-lib";
 
+const live=process.argv.includes("--live");
+if(live&&!process.env.GOOGLE_GENERATIVE_AI_API_KEY)throw Error("Live browser check requires Gemini");
 const socket=createServer();
 socket.listen(0,"127.0.0.1");
 await once(socket,"listening");
@@ -15,7 +17,7 @@ socket.close();
 await once(socket,"close");
 const origin="http://127.0.0.1:"+port;
 const server=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",String(port)],{
-  windowsHide:true,stdio:"inherit",env:{...process.env,EVE_BASE_URL:"",GOOGLE_GENERATIVE_AI_API_KEY:"",GROQ_API_KEY:""}
+  windowsHide:true,stdio:"inherit",env:{...process.env,EVE_BASE_URL:"",GOOGLE_GENERATIVE_AI_API_KEY:live?process.env.GOOGLE_GENERATIVE_AI_API_KEY:"",GROQ_API_KEY:""}
 });
 let browser;
 try {
@@ -30,8 +32,10 @@ try {
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
   page.on("console",msg=>{if(msg.type()==="error")errors.push(msg.location().url+" "+msg.text())});
+  let allowed="";
   page.on("request",req=>{
-    if(req.url().startsWith("http") && (!req.url().startsWith(origin+"/")||req.url().includes("/api/")))errors.push("Unexpected request "+req.url());
+    if(allowed&&req.url()===origin+allowed&&req.method()==="POST"){allowed="";return}
+    if(req.url().startsWith("http") && (!req.url().startsWith(origin+"/")||req.url().includes("/api/")))errors.push("Unexpected browser request");
   });
   const at=selector=>page.locator(selector);
   const reset=()=>at("main > header:first-child button:last-child").click();
@@ -96,6 +100,44 @@ try {
   await reset();
   assert.deepEqual(errors,[]);
   console.log("Offline journey passed without console errors or AI requests");
+  if(live){
+    const {image}=await import("./sample-certificate.mjs");
+    async function submit(path,button){
+      allowed=path;
+      const [response]=await Promise.all([
+        page.waitForResponse(r=>r.url()===origin+path,{timeout:55000}),button.click()
+      ]);
+      assert.equal(response.status(),200,path);
+      assert.match(response.headers()["cache-control"],/no-store/);
+    }
+    await at(".hero button").click();
+    await at(".guide input").fill("I am widowed. I do not have an official death certificate.");
+    await submit("/api/extract",at(".guide form button"));
+    const confirm=page.getByRole("button",{name:"Confirm",exact:true});
+    await confirm.waitFor();
+    const widow=page.getByLabel("Is the applicant widowed?");
+    const proof=page.getByLabel("Is an official death certificate available?");
+    assert.equal(await widow.inputValue(),"undefined");
+    assert.equal(await proof.inputValue(),"undefined");
+    await confirm.click();
+    assert.equal(await widow.inputValue(),"true");
+    assert.equal(await proof.inputValue(),"false");
+    await at("#papers summary").click();
+    await at(".upload select").selectOption("income");
+    await at(".upload input").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:image});
+    await submit("/api/document",page.getByRole("button",{name:"Send synthetic image"}));
+    const apply=page.getByRole("button",{name:"Apply fields"});
+    await apply.waitFor();
+    const issued=page.getByLabel("Income certificate issued");
+    const expires=page.getByLabel("Printed valid through");
+    assert.equal(await issued.inputValue(),"");
+    assert.equal(await expires.inputValue(),"");
+    await apply.click();
+    assert.equal(await issued.inputValue(),"2026-01-12");
+    assert.equal(await expires.inputValue(),"2027-01-11");
+    assert.deepEqual(errors,[]);
+    console.log("Live Gemini text and document review verified");
+  }
 }finally{
   await browser?.close();
   server.kill();

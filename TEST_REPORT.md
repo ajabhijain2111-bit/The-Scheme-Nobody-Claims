@@ -15,6 +15,20 @@ primary text and image checks. This uses provider quota. The script
 requires both keys and an empty EVE_BASE_URL. It calls route handlers
 directly and does not exercise the browser or hosted Eve.
 
+## Live browser verification, 13 December 2026
+
+After a production build, headless Edge verified eight offline PDF
+downloads and both live Gemini review flows. The family answers and
+certificate dates remained unchanged until confirmation. Both POST
+responses included no-store. An initial text request returned 503.
+The rebuilt run passed and the original cause was not established.
+
+Run `npm run build` followed by
+`node --env-file=.env.local scripts/journey.mjs --live` to repeat.
+This uses Gemini quota for synthetic text and a generated certificate.
+The browser test disables Eve and Groq to isolate Gemini. The default
+`npm run test:e2e` remains offline.
+
 ## Earlier offline checks
 
 Local Windows run on 12 December 2026, Node.js 24.14.1. Verified a fresh

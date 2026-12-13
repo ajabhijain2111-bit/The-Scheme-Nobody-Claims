@@ -47,5 +47,8 @@ export async function POST(req:Request){
       const result=await delivery.result({signal});
       return Response.json(flags.parse(result.data));
     } finally {await session.clear({signal:AbortSignal.timeout(3000)}).catch(()=>{})}
-  }catch{return fail(503)}
+  }catch(error){
+    if(error instanceof Error)console.warn("Extraction failed",error.name,(error as {statusCode?:number}).statusCode);
+    return fail(503);
+  }
 }

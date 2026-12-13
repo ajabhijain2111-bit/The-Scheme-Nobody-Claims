@@ -1,6 +1,6 @@
 // Run explicitly with node --env-file=.env.local scripts/verify-live.mjs.
 // Uses provider quota. Send only the fixed synthetic fixtures below.
-import sharp from "sharp";
+import {image} from "./sample-certificate.mjs";
 import {POST as extract} from "../app/api/extract/route.ts";
 import {POST as document} from "../app/api/document/route.ts";
 
@@ -44,13 +44,6 @@ delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 process.env.GROQ_API_KEY=groq;
 await check("Groq text",await extract(request(text,"application/json")),facts);
 process.env.GOOGLE_GENERATIVE_AI_API_KEY=google;
-const image=await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300">
-  <rect width="100%" height="100%" fill="white"/>
-  <g font-family="Arial" font-size="44" fill="black">
-    <text x="40" y="70">SAMPLE INCOME CERTIFICATE</text>
-    <text x="40" y="155">Issue date: 2026-01-12</text>
-    <text x="40" y="235">Expiry date: 2027-01-11</text>
-  </g></svg>`)).png().toBuffer();
 await check("Gemini document",await document(request(image,"image/png",{
   "x-fictional":"yes","x-document":"income"
 })),{type:"income",name:null,birth:null,issued:"2026-01-12",expires:"2027-01-11"});
