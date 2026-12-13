@@ -9,7 +9,7 @@ for(const name of ["app","lib","data","tsconfig.json"]){
   cpSync(name,resolve(cwd,name),{recursive:true,filter:path=>basename(path)!=="api"});
 }
 writeFileSync(resolve(cwd,"next.config.mjs"),'export default {output:"export",poweredByHeader:false};');
-const env={...process.env,NEXT_PUBLIC_TEST_DEMO:"1",NEXT_TELEMETRY_DISABLED:"1"};
+const env={...process.env,NEXT_PUBLIC_TEST_DEMO:"1",NEXT_PUBLIC_FAMILY_SPACE:"1",NEXT_TELEMETRY_DISABLED:"1"};
 for(const key of ["GOOGLE_GENERATIVE_AI_API_KEY","GROQ_API_KEY","EVE_BASE_URL"])delete env[key];
 execFileSync(process.execPath,[resolve("node_modules/next/dist/bin/next"),"build","--webpack"],{cwd,env,stdio:"inherit"});
 const out=resolve(cwd,"out");

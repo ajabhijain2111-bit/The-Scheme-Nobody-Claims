@@ -76,8 +76,9 @@ After installing dependencies, run `npm run build:testing` and then
 The build copies the dashboard into an isolated directory, skips API
 routes and disables remote AI and image uploads. The home chat uses
 short phrases and buttons locally. Check suggested facts before opening
-the checklist. Publish only
-`.test-site/out/` at the root of a static host. The public link in the
+the checklist. The export alone supports guest testing. The hosted
+family area requires the [Sites Worker and D1 database](FAMILY.md).
+Never replace the live Worker with a static export. The public link in the
 README is a separate release. Git pushes do not update it automatically.
 The crawler directive discourages indexing and provides no access control.
 

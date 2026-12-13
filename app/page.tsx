@@ -10,7 +10,8 @@ import type {Papers} from "../lib/documents";
 import {DocumentReport,samplePapers} from "./documents";
 import {Guide} from "./guide";
 import {Chat} from "./chat";
-import {useState} from "react";
+import {lazy,Suspense,useEffect,useState} from "react";
+const FamilySpace=lazy(()=>import("./family").then(m=>({default:m.FamilySpace})));
 import {HeartHandshake, Printer, RotateCcw, ClipboardCheck, Users} from "lucide-react";
 import {screen, type Family} from "../lib/screen";
 import data from "../data/fictional.json";
@@ -28,6 +29,14 @@ const questions: Record<keyof Family,string> = {
 };
 
 export default function Home(){
+  const [account,showAccount]=useState(false);
+  useEffect(()=>{
+    if(process.env.NEXT_PUBLIC_FAMILY_SPACE==="1"&&new URLSearchParams(location.search).has("family"))showAccount(true);
+  },[]);
+  function navigate(value:boolean){
+    showAccount(value);window.scrollTo(0,0);
+    history.replaceState(null,"",value?"/?family=1":"/");
+  }
   const [hi,language]=useState(false);
   const t=translate(hi);
   const [family,changeFamily]=useState<Family|null>(null);
@@ -58,7 +67,13 @@ export default function Home(){
   }
   return <main lang={hi?"hi":"en"}>
     <header><strong><HeartHandshake/> HaqMitra AI</strong><button className="lang" onClick={()=>language(!hi)}><Languages size={18}/>{hi?"English":"हिन्दी"}</button>
-    <button onClick={()=>setFamily(null)}><RotateCcw size={16}/>{hi?"फिर शुरू करें":"Reset"}</button></header>
+    {!account&&(process.env.NEXT_PUBLIC_FAMILY_SPACE==="1"?
+      <button className="familyButton" onClick={()=>navigate(true)}><Users size={18}/>{hi?"मेरा परिवार":"My family · Sign in"}</button>:
+      <a className="familyButton" href="https://haqmitra-family-demo.intentcrystal64.chatgpt.site/?family=1">{hi?"मेरा परिवार":"My family · Sign in"}</a>)}
+    <button onClick={()=>{navigate(false);setFamily(null)}}><RotateCcw size={16}/>{hi?"फिर शुरू करें":"Reset"}</button></header>
+    {account&&<Suspense fallback={<p>…</p>}><FamilySpace hi={hi} current={family} close={()=>navigate(false)}
+      open={f=>{setFamily(null);selectExample(false);setFamily(f);navigate(false)}}/></Suspense>}
+    <div hidden={account} className="workspace">
     {!family ? <section className="landing">
       <div className="hero">
         <small>{hi?"परिवार सहायता गाइड · काल्पनिक उदाहरण":"FAMILY BENEFITS GUIDE · FICTIONAL DEMO"}</small>
@@ -115,6 +130,7 @@ export default function Home(){
           {m.failed.length?(hi?"अधूरी शर्तें — ":"Unmet criteria — ")+m.failed.map(t).join(", "):m.unknown.map(t).join(" ")}
         </article>)}
       </div></div></>}
+    </div>
     <footer>{hi?"काल्पनिक उदाहरण · समस्या 37 · केवल काल्पनिक उत्तर दें। अंतिम निर्णय अधिकृत अधिकारी लेते हैं।":"Demo · Problem 37 · Fictional rules only. Use synthetic answers. Guided buttons run locally. Only authorised officials decide eligibility."}</footer>
   </main>
 }

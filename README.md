@@ -12,9 +12,15 @@ Try “I’m a widow. I have a ration card but no death certificate.” You can
 also tap family choices and select papers. Check the first step, answer
 one follow-up if useful, or open the full checklist. The public chat
 uses local phrase matching and may miss details. Use fictional answers only.
-This static version has no
-server routes, provider keys or document uploads. Anyone with the link
-can open it. Reset clears answers in the tab. Downloaded files remain.
+Anyone with the link can open the guest chat. It does not upload documents
+or call AI providers. Reset clears guest answers. Downloaded files remain.
+
+[My family](https://haqmitra-family-demo.intentcrystal64.chatgpt.site/?family=1)
+is optional. Sign in with ChatGPT before entering details, then create or
+join a family. Use fictional nicknames, enter one person's facts at a time
+and add document expiry or scheme renewal dates. Invited relatives sign in
+separately and can view all saved profiles. Reset does not erase saved
+records or sign you out. See [family access and alerts](FAMILY.md).
 
 For the full local version, follow these steps.
 
