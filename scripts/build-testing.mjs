@@ -18,5 +18,5 @@ for(const file of readdirSync(out,{recursive:true})){
   if(/\.(js|html|txt)$/.test(file)&&/\/api\/(document|extract)|GROQ_API_KEY|GOOGLE_GENERATIVE_AI_API_KEY/.test(readFileSync(resolve(out,file),"utf8")))
     throw Error("Unexpected provider reference in "+file);
 }
-if(!readFileSync(resolve(out,"index.html"),"utf8").includes("AI and uploads are off"))throw Error("Wrong build mode");
+if(!readFileSync(resolve(out,"index.html"),"utf8").includes("Answers stay in this tab"))throw Error("Wrong build mode");
 writeFileSync(resolve(out,"robots.txt"),"User-agent: *\nDisallow: /\n");

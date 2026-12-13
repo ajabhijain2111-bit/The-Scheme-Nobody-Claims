@@ -8,8 +8,11 @@ The rules are invented for this exercise. Only officials decide real claims.
 ## Try the family dashboard
 
 [Open the public testing demo](https://haqmitra-family-demo.intentcrystal64.chatgpt.site).
-Choose Savitri’s family, complete one task, switch languages and download
-the checklist. Use fictional answers only. This static version has no
+Try “I’m a widow. I have a ration card but no death certificate.” You can
+also tap family choices and select papers. Check the first step, answer
+one follow-up if useful, or open the full checklist. The public chat
+uses local phrase matching and may miss details. Use fictional answers only.
+This static version has no
 server routes, provider keys or document uploads. Anyone with the link
 can open it. Reset clears answers in the tab. Downloaded files remain.
 
@@ -22,7 +25,11 @@ npm ci
 npm run dashboard
 ```
 
-Open http://localhost:3000 and select **Savitri’s family**. Compare the
+Open http://localhost:3000. With Gemini configured, choose **Upload a document**
+to review a fictional identity card, ration card or income certificate.
+The chat keeps confirmed fields when you open the checklist. A document
+alone cannot establish household eligibility. For the walkthrough,
+select **Savitri’s family**. Compare the
 two spellings, check the teacher call, switch to Hindi and download the
 one-page checklist. The percentage tracks completed tasks. No key is
 needed. For a terminal-only example run `npm run demo`.

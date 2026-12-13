@@ -9,6 +9,7 @@ import {plan} from "../lib/plan";
 import type {Papers} from "../lib/documents";
 import {DocumentReport,samplePapers} from "./documents";
 import {Guide} from "./guide";
+import {Chat} from "./chat";
 import {useState} from "react";
 import {HeartHandshake, Printer, RotateCcw, ClipboardCheck, Users} from "lucide-react";
 import {screen, type Family} from "../lib/screen";
@@ -31,6 +32,7 @@ export default function Home(){
   const t=translate(hi);
   const [family,changeFamily]=useState<Family|null>(null);
   const [example,selectExample]=useState(false);
+  const [chatId,restart]=useState(0);
   const report=screen(family??{});
   const matches=[...report.shortlist,...report.other];
   const model=plan(family??{},matches);
@@ -39,7 +41,8 @@ export default function Home(){
   const [exporting,setExporting]=useState(false);
   const [error,setError]=useState(false);
   function setFamily(next:Family|null){
-    if(!next){setPapers({});setError(false)}
+    if(!next){setPapers({});setError(false);restart(i=>i+1)}
+    if(!next||!family)window.scrollTo(0,0);
     const r=screen(next??{});
     if(!next||JSON.stringify(plan(next,[...r.shortlist,...r.other]).steps)!==JSON.stringify(model.steps))
       setSelected(new Set());
@@ -55,14 +58,12 @@ export default function Home(){
   }
   return <main lang={hi?"hi":"en"}>
     <header><strong><HeartHandshake/> HaqMitra AI</strong><button className="lang" onClick={()=>language(!hi)}><Languages size={18}/>{hi?"English":"हिन्दी"}</button>
-    {family && <button onClick={()=>setFamily(null)}><RotateCcw size={16}/>{hi?"फिर शुरू करें":"Reset"}</button>}</header>
+    <button onClick={()=>setFamily(null)}><RotateCcw size={16}/>{hi?"फिर शुरू करें":"Reset"}</button></header>
     {!family ? <section className="landing">
       <div className="hero">
         <small>{hi?"परिवार सहायता गाइड · काल्पनिक उदाहरण":"FAMILY BENEFITS GUIDE · FICTIONAL DEMO"}</small>
-        <h1>{hi?"अपने परिवार के लिए सही योजना खोजें।":"Discover the benefits your family deserves."}</h1>
-        <p>{hi?"पाँच योजनाएँ जाँचें, अधूरे कागज़ पहचानें और यात्रा की तैयारी करें।":"Explore five schemes, catch missing paperwork and plan your visit before you leave home."}</p>
-        <nav><button className="primary" onClick={()=>{selectExample(false);setFamily({})}}>{hi?"पात्रता जाँचें":"Check my eligibility"}</button></nav>
-        {process.env.NEXT_PUBLIC_TEST_DEMO==="1"&&<p className="notice">{hi?"परीक्षण के लिए काल्पनिक जवाब दें। जवाब इसी टैब में रहते हैं। यहाँ AI और फ़ाइल अपलोड बंद हैं।":"For testing, use fictional answers only. Answers stay in this tab. AI and uploads are off."}</p>}
+        <Chat key={chatId} hi={hi} questions={questions} open={(f,p)=>{selectExample(false);setPapers(p);setFamily(f)}}/>
+        <nav><button className="guided" onClick={()=>{selectExample(false);setFamily({})}}>{hi?"एक बार में एक सवाल पूछें":"Ask me one question at a time"}</button></nav>
       </div>
       <div className="samples">
         <h2>{hi?"एक उदाहरण चुनें":"Try a sample family"}</h2>

@@ -51,6 +51,29 @@ try {
   const at=selector=>page.locator(selector);
   const reset=()=>at("main > header:first-child button:last-child").click();
   await page.goto(origin,{waitUntil:"networkidle"});
+  const chat=at(".chat");
+  const full=()=>chat.getByRole("button",{name:"See full checklist"}).click();
+  await chat.getByText("I’m a widow",{exact:true}).click();
+  assert.match(await at(".reply").innerText(),/registrar/);
+  await at(".one").getByText("Yes",{exact:true}).click();
+  await chat.getByText("Choose my papers").click();
+  await at(".picker").getByText("Ration card",{exact:true}).click();
+  await at(".picker button").click();
+  assert.match(await at(".have").innerText(),/Ration card/);
+  await full();
+  await page.getByText("Potential matches (1)",{exact:true}).waitFor();
+  await reset();
+  if(testing){
+    assert.equal(await chat.getByText("Upload a document").count(),0);
+    await at(".lang").click();
+    await chat.locator("textarea").fill("मैं विधवा हूँ। मेरे पास राशन कार्ड है। मृत्यु प्रमाण पत्र नहीं है।");
+    await chat.locator("form button").click();
+    await at(".reply").waitFor();
+    assert.match(await at(".reply").innerText(),/रजिस्ट्रार/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await at(".lang").click();
+    await reset();
+  }
   // Keep only the final layout pass of the rasterised PDF.
   await page.evaluate(()=>{
     const proto=CanvasRenderingContext2D.prototype;
@@ -109,7 +132,7 @@ try {
     }
     await reset();
   }
-  await at(".hero button").click();
+  await at(".guided").click();
   assert.equal(await at("#results article small").first().innerText().then(s=>s.toLowerCase()),"more information required");
   await at("#papers summary").click();
   assert.equal(await at("#papers .fields input").first().inputValue(),"");
@@ -131,7 +154,7 @@ try {
       assert.equal(response.status(),200,path);
       assert.match(response.headers()["cache-control"],/no-store/);
     }
-    await at(".hero button").click();
+    await at(".guided").click();
     await at(".guide input").fill("I am widowed. I do not have an official death certificate.");
     await submit("/api/extract",at(".guide form button"));
     const confirm=page.getByRole("button",{name:"Confirm",exact:true});
@@ -164,6 +187,23 @@ try {
       assert.equal(await expires.inputValue(),"2027-01-11");
       assert.deepEqual(errors,[]);
       console.log("Live Gemini text and document review verified");
+      await reset();
+      await chat.getByText("Upload a document").click();
+      await at(".upload select").selectOption("income");
+      await at(".upload input").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:image});
+      await submit("/api/document",page.getByRole("button",{name:"Send synthetic image"}));
+      await apply.click();
+      assert.match(await at(".have").innerText(),/Income certificate/);
+      await chat.locator("textarea").fill("I am a widow. Annual household income is Rs 72000. I have no death certificate.");
+      await submit("/api/extract",chat.locator("form button"));
+      await chat.getByText("Widow pension",{exact:true}).waitFor();
+      assert.match(await at(".reply").innerText(),/registrar/);
+      await full();
+      await at("#papers summary").click();
+      assert.equal(await issued.inputValue(),"2026-01-12");
+      assert.equal(await expires.inputValue(),"2027-01-11");
+      assert.deepEqual(errors,[]);
+      console.log("Direct upload, chat advice and checklist handoff verified");
     }
   }
 }finally{

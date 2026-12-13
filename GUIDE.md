@@ -74,7 +74,9 @@ before enabling any hosted features.
 After installing dependencies, run `npm run build:testing` and then
 `node scripts/journey.mjs --testing` with Python 3 and Edge installed.
 The build copies the dashboard into an isolated directory, skips API
-routes and disables free-text AI and image uploads. Publish only
+routes and disables remote AI and image uploads. The home chat uses
+short phrases and buttons locally. Check suggested facts before opening
+the checklist. Publish only
 `.test-site/out/` at the root of a static host. The public link in the
 README is a separate release. Git pushes do not update it automatically.
 The crawler directive discourages indexing and provides no access control.
